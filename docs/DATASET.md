@@ -21,6 +21,17 @@ The generator's instructions live in `data/generation/`, shared by all companies
 
 Document ids are `<company>-NNNN`, unique across companies.
 
+## Adding a company
+
+A company is a folder `data/<company>/`, where `<company>` is the `id` of its `company.json` and the prefix of every id inside it (`<company>-pNN` people, `<company>-jNN` projects, `<company>-NNNN` documents).
+
+- Required for the app to load it (`SAMPLE_COMPANY=<company>`): `company.json`, `people.jsonl`, `projects.jsonl`, `documents/`, and with the default `COMMITMENTS_SOURCE=saved`, one file in `extracted/` (written by `scripts/operate/save_extraction.py`).
+- Required for `check_dataset.py` to pass: those, plus an `expected` file per document.
+- Part of a complete company: `story.md`, `ORGCHART.md` and `questions.jsonl` (Q1 to Q5).
+- Optional: `retrieval_bank.jsonl` and `chat_bank.jsonl`, each with its spec in `scripts/dataset/` (see "Adding questions" in each bank).
+
+The order of the work is the one in the project's `CLAUDE.md` ("Synthetic dataset"). The generator's rules in `data/generation/` ask for Spanish texts; `globex`, the English company, was translated from `lamanija` instead of generated.
+
 ## `story.md`
 
 Markdown, pasted whole into every generation batch. A blockquote header states the rules; then a `## Empresa` section for facts that cross projects and one `## <project name> (<project id>)` section per project, each with a `Situación:` paragraph and a `Hechos:` list of dated facts (`- YYYY-MM-DD — text`). The headings are written in the company's language (`## Company`, `Situation:`, `Facts:` in English). Facts are true in every document.
