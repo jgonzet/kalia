@@ -2,25 +2,30 @@
 
 ## Next
 
+Key path: an English demo in the README. Items 1–7 only; everything after enriches it and does not block it.
+
 1. #61 — Create an English sample company
 2. #62 — Make the retrieval rules understand English questions
-3. #63 — Answer in English: prompt, statuses and a way to compare it
-4. #64 — Make the English company the sample the app loads by default
-5. #54 — Choose and test the demo questions with Ollama and an API model
-6. #52 — Capture the demo flow (screenshots) and embed it in the README (needs #61–#64 and #54 first)
-7. #40 — Chat page form to send a document (scope extended in the comments of 2026-10-29)
-8. #49 — Connecting an LLM provider as a one-line change
-9. #55 — Bind the published port to localhost only
-10. #56 — Make the app's log messages visible: LLM failures and startup
-11. #50 — Show in the page whether the LLM is configured and reachable
-12. #59 — Audit the first-run path for errors of every kind, not only silent ones
-13. #43 — Try the real backends with an API key
-14. #60 — Make the chat page understandable to a first-time visitor (its example questions come from #54)
-15. #47 — Test the documented setup on another machine and person
-16. #53 — Publish V0: tag it (the repo is already public since 2026-11-27)
+3. #63 — Answer in English: prompt and statuses (slim: compared by hand on the demo questions of #54, no English chat bank yet)
+4. #54 — Choose the demo questions (slim: local model only, no question after a new document)
+5. #64 — Make the English company the default and move the README to it
+6. #52 — Screenshots of the demo in the README (slim: local model, questions only; no form, no API)
+7. #53 — Tag v0
+
+Enrichment, in this order:
+
+8. #55 — Bind the published port to localhost only
+9. #60 — Make the chat page understandable to a first-time visitor (retake the screenshots of #52 after it)
+10. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
+11. #43 — Try the real backends with an API key
+12. #49 — Connecting an LLM provider as a one-line change
+13. #50 — Show in the page whether the LLM is configured and reachable
+14. #56 — Make the app's log messages visible: LLM failures and startup
+15. #59 — Audit the first-run path for errors of every kind
+16. #47 — Test the documented setup on another machine and person
 17. #39 — Decide what comes after V0
 
-Synced at: 4e70dba
+Synced at: 929fc32
 
 This file is filled in with each /close-feature.
 
