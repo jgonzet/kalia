@@ -84,9 +84,11 @@ Claude Code writes the documents inside the repo from `data/generation/`: `base.
 ## Checking the dataset
 
 `uv run scripts/dataset/check_dataset.py [company ...]` (standard library only; `--allow-pending` accepts `expected` files without a document yet). It fails when:
-- `company.json` has no `language`;
-- a document lacks its `expected` file or the other way round, or the header disagrees with it (`id`, `type`, `date`, `participants`);
+- `company.json` has no `language`, its `id` is not the folder name, or its `user_id` or a `held_out` id does not exist;
+- a person or project lacks a field of the table above, its id lacks the company prefix or its `company` differs, a `level` is not an integer, a `reports_to` is not a person, or a `deadline` is not a date or `null`;
+- a document lacks its `expected` file or the other way round, the header disagrees with it (`id`, `type`, `date`, `participants`), its id or `company` is not the company's, or the user is not a participant;
 - a name is not in the catalog, a commitment id is duplicated or not `<document id>-cN` (numbers may skip), `who`/`to_whom` is not a participant, `project` is not one of the document's, or a mention is not a commitment of an earlier document;
+- a question of `questions.jsonl` lacks a field, its `acceptance` is not Q1 to Q5, an answer names a commitment that does not exist, or its `after_held_out` document is not held out;
 - a bank's published answer changed (`docs/QUESTION_BANKS.md`).
 
 It warns when a `due_text` is not in its text or a `what` is too short for the chat judge.
