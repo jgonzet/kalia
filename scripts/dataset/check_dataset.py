@@ -88,6 +88,9 @@ def check_company(company_dir: Path, allow_pending: bool) -> tuple[list[str], li
     """Run every check for one company; return the error and warning messages."""
     errors: list[str] = []
     warnings: list[str] = []
+    company = json.loads((company_dir / "company.json").read_text(encoding="utf-8"))
+    if not company.get("language"):
+        errors.append("company.json: missing `language` (the language of the company's documents, e.g. `en`)")
     people = {p["name"] for p in read_jsonl(company_dir / "people.jsonl")}
     projects = {p["name"] for p in read_jsonl(company_dir / "projects.jsonl")}
     expected_files = {p.stem: p for p in sorted((company_dir / "expected").glob("*.json"))}
