@@ -1,0 +1,60 @@
+{
+  "document_id": "globex-0009",
+  "company": "globex",
+  "type": "meeting",
+  "date": "2026-09-24",
+  "participants": [
+    "Frank Grimes",
+    "Seymour Skinner",
+    "Professor Frink",
+    "Edna Krabappel",
+    "Manjula Nahasapeemapetilon"
+  ],
+  "projects": [
+    "El Barto"
+  ],
+  "brief": "Technical review of the El Barto co-op netcode: reconnections and sync.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0009-c1",
+        "who": "Professor Frink",
+        "to_whom": "Seymour Skinner",
+        "what": "put together the reconnection proposal with a grace period",
+        "due": "2026-10-15",
+        "due_text": "in three weeks",
+        "project": "El Barto"
+      },
+      {
+        "id": "globex-0009-c2",
+        "who": "Edna Krabappel",
+        "to_whom": "Professor Frink",
+        "what": "expose the movement events so they can be synced",
+        "due": "2026-10-13",
+        "due_text": "on Tuesday the 13th",
+        "project": "El Barto"
+      },
+      {
+        "id": "globex-0009-c3",
+        "who": "Manjula Nahasapeemapetilon",
+        "to_whom": "Seymour Skinner",
+        "what": "build a tool that simulates packet loss",
+        "due": "2026-10-20",
+        "due_text": "by October 20",
+        "project": "El Barto"
+      },
+      {
+        "id": "globex-0009-c4",
+        "who": "Frank Grimes",
+        "to_whom": "Seymour Skinner",
+        "what": "arrange QA hours with Milhouse to test the netcode",
+        "due": null,
+        "due_text": null,
+        "project": "El Barto"
+      }
+    ]
+  },
+  "mentions": [
+    "globex-0004-c2"
+  ]
+}

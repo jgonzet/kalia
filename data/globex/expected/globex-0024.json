@@ -1,0 +1,36 @@
+{
+  "document_id": "globex-0024",
+  "company": "globex",
+  "type": "chat",
+  "date": "2026-10-09",
+  "participants": [
+    "Frank Grimes",
+    "Lenny Leonard"
+  ],
+  "projects": [
+    "Whacking Day"
+  ],
+  "brief": "Lenny tells Frank that the festival asks for a status report on Whacking Day to confirm participation, and that Scorpio wants to review it.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0024-c1",
+        "who": "Frank Grimes",
+        "to_whom": "Lenny Leonard",
+        "what": "send the Whacking Day status report for the festival",
+        "due": "2026-10-14",
+        "due_text": "next Wednesday",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0024-c2",
+        "who": "Lenny Leonard",
+        "to_whom": "Frank Grimes",
+        "what": "let Scorpio know that the report goes out on Wednesday",
+        "due": "2026-10-09",
+        "due_text": "today",
+        "project": "Whacking Day"
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "document_id": "globex-0011",
+  "company": "globex",
+  "type": "chat",
+  "date": "2026-09-28",
+  "participants": [
+    "Frank Grimes",
+    "Helen Lovejoy"
+  ],
+  "projects": [
+    "Itchy & Scratchy Land"
+  ],
+  "brief": "Frank and Helen talk about the concept art of the Itchy & Scratchy Land park.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0011-c1",
+        "who": "Helen Lovejoy",
+        "to_whom": "Frank Grimes",
+        "what": "send three concepts of the park",
+        "due": "2026-09-30",
+        "due_text": "by the end of the month",
+        "project": "Itchy & Scratchy Land"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{"id":"globex-p01","company":"globex","name":"Hank Scorpio","role":"CEO and founder","area":"Management","level":1,"reports_to":null}
+{"id":"globex-p02","company":"globex","name":"Lenny Leonard","role":"Head of Production","area":"Production","level":2,"reports_to":"globex-p01"}
+{"id":"globex-p03","company":"globex","name":"Seymour Skinner","role":"Technical Director","area":"Programming","level":2,"reports_to":"globex-p01"}
+{"id":"globex-p04","company":"globex","name":"Marge Simpson","role":"Art Director","area":"Art","level":2,"reports_to":"globex-p01"}
+{"id":"globex-p05","company":"globex","name":"Frank Grimes","role":"Producer","area":"Production","level":3,"reports_to":"globex-p02"}
+{"id":"globex-p06","company":"globex","name":"Milhouse Van Houten","role":"QA Lead","area":"Production","level":3,"reports_to":"globex-p02"}
+{"id":"globex-p07","company":"globex","name":"Patty Bouvier","role":"Community Manager","area":"Production","level":3,"reports_to":"globex-p02"}
+{"id":"globex-p08","company":"globex","name":"Edna Krabappel","role":"Gameplay Programmer","area":"Programming","level":3,"reports_to":"globex-p03"}
+{"id":"globex-p09","company":"globex","name":"Professor Frink","role":"Backend Programmer","area":"Programming","level":3,"reports_to":"globex-p03"}
+{"id":"globex-p10","company":"globex","name":"Manjula Nahasapeemapetilon","role":"Tools Programmer","area":"Programming","level":3,"reports_to":"globex-p03"}
+{"id":"globex-p11","company":"globex","name":"Selma Bouvier","role":"Animator","area":"Art","level":3,"reports_to":"globex-p04"}
+{"id":"globex-p12","company":"globex","name":"Helen Lovejoy","role":"Concept Artist","area":"Art","level":3,"reports_to":"globex-p04"}

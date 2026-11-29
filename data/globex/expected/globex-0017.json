@@ -1,0 +1,27 @@
+{
+  "document_id": "globex-0017",
+  "company": "globex",
+  "type": "chat",
+  "date": "2026-10-05",
+  "participants": [
+    "Frank Grimes",
+    "Patty Bouvier"
+  ],
+  "projects": [
+    "Canyonero"
+  ],
+  "brief": "Frank and Patty prepare the announcement of the Canyonero season.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0017-c1",
+        "who": "Patty Bouvier",
+        "to_whom": "Frank Grimes",
+        "what": "send the post calendar of the season announcement",
+        "due": "2026-10-16",
+        "due_text": "on Friday next week",
+        "project": "Canyonero"
+      }
+    ]
+  }
+}

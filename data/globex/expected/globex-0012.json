@@ -1,0 +1,90 @@
+{
+  "document_id": "globex-0012",
+  "company": "globex",
+  "type": "meeting",
+  "date": "2026-09-29",
+  "participants": [
+    "Frank Grimes",
+    "Hank Scorpio",
+    "Lenny Leonard",
+    "Seymour Skinner",
+    "Marge Simpson"
+  ],
+  "projects": [
+    "El Barto",
+    "Canyonero",
+    "Itchy & Scratchy Land",
+    "Whacking Day"
+  ],
+  "brief": "October planning with Scorpio: priorities and owners of the four projects. Long meeting.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0012-c1",
+        "who": "Hank Scorpio",
+        "to_whom": "Seymour Skinner",
+        "what": "decide whether to hire a freelance network programmer for El Barto",
+        "due": "2026-10-16",
+        "due_text": "by Friday the 16th",
+        "project": "El Barto"
+      },
+      {
+        "id": "globex-0012-c2",
+        "who": "Seymour Skinner",
+        "to_whom": "Hank Scorpio",
+        "what": "send the cost of a freelance network programmer",
+        "due": "2026-10-14",
+        "due_text": "on October 14",
+        "project": "El Barto"
+      },
+      {
+        "id": "globex-0012-c3",
+        "who": "Marge Simpson",
+        "to_whom": "Frank Grimes",
+        "what": "deliver the list of assets still missing for the Whacking Day demo",
+        "due": "2026-10-05",
+        "due_text": "next Monday",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0012-c4",
+        "who": "Frank Grimes",
+        "to_whom": "Lenny Leonard",
+        "what": "put together the October schedule with the four projects",
+        "due": "2026-10-02",
+        "due_text": "on Friday",
+        "project": null
+      },
+      {
+        "id": "globex-0012-c5",
+        "who": "Lenny Leonard",
+        "to_whom": "Frank Grimes",
+        "what": "bring in a temporary tester for the Whacking Day demo",
+        "due": "2026-10-15",
+        "due_text": "on Thursday the 15th",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0012-c6",
+        "who": "Marge Simpson",
+        "to_whom": "Hank Scorpio",
+        "what": "review the Itchy & Scratchy Land art style before the prototype review",
+        "due": "2026-11-27",
+        "due_text": "two weeks before the prototype review",
+        "project": "Itchy & Scratchy Land"
+      },
+      {
+        "id": "globex-0012-c7",
+        "who": "Frank Grimes",
+        "to_whom": "Marge Simpson",
+        "what": "coordinate with Selma the animation schedule of the season update",
+        "due": null,
+        "due_text": null,
+        "project": "Canyonero"
+      }
+    ]
+  },
+  "mentions": [
+    "globex-0001-c4"
+  ]
+}

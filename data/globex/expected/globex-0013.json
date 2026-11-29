@@ -1,0 +1,23 @@
+{
+  "document_id": "globex-0013",
+  "company": "globex",
+  "type": "email",
+  "date": "2026-09-30",
+  "participants": [
+    "Frank Grimes",
+    "Professor Frink",
+    "Lenny Leonard",
+    "Seymour Skinner"
+  ],
+  "projects": [
+    "Canyonero"
+  ],
+  "author": "Professor Frink",
+  "brief": "Frink lets them know that the Canyonero payments hotfix is deployed. Information only: no new commitments.",
+  "extractions": {
+    "commitments": []
+  },
+  "mentions": [
+    "globex-0008-c1"
+  ]
+}

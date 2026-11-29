@@ -1,0 +1,56 @@
+{
+  "document_id": "globex-0007",
+  "company": "globex",
+  "type": "email",
+  "date": "2026-09-22",
+  "participants": [
+    "Frank Grimes",
+    "Patty Bouvier",
+    "Lenny Leonard"
+  ],
+  "projects": [
+    "Canyonero"
+  ],
+  "author": "Patty Bouvier",
+  "brief": "Patty reports to Frank, copying Lenny, that purchases inside Canyonero are not being credited. The email includes Frank's and Lenny's replies accepting.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0007-c1",
+        "who": "Patty Bouvier",
+        "to_whom": "Frank Grimes",
+        "what": "gather the user complaints with screenshots and pass them on",
+        "due": "2026-09-24",
+        "due_text": "on Thursday",
+        "project": "Canyonero"
+      },
+      {
+        "id": "globex-0007-c2",
+        "who": "Frank Grimes",
+        "to_whom": "Patty Bouvier",
+        "what": "confirm with backend the estimated date of the fix",
+        "due": "2026-09-23",
+        "due_text": "tomorrow",
+        "project": "Canyonero"
+      },
+      {
+        "id": "globex-0007-c3",
+        "who": "Patty Bouvier",
+        "to_whom": "Lenny Leonard",
+        "what": "send the draft of the notice to the affected users",
+        "due": "2026-09-23",
+        "due_text": "tomorrow",
+        "project": "Canyonero"
+      },
+      {
+        "id": "globex-0007-c4",
+        "who": "Lenny Leonard",
+        "to_whom": "Patty Bouvier",
+        "what": "decide whether users are compensated with in-game coins",
+        "due": null,
+        "due_text": null,
+        "project": "Canyonero"
+      }
+    ]
+  }
+}

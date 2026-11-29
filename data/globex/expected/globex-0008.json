@@ -1,0 +1,42 @@
+{
+  "document_id": "globex-0008",
+  "company": "globex",
+  "type": "chat",
+  "date": "2026-09-23",
+  "participants": [
+    "Frank Grimes",
+    "Professor Frink"
+  ],
+  "projects": [
+    "Canyonero"
+  ],
+  "brief": "Frank and Frink coordinate the fix of the Canyonero payments problem.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0008-c1",
+        "who": "Professor Frink",
+        "to_whom": "Frank Grimes",
+        "what": "deploy the payments hotfix",
+        "due": "2026-09-30",
+        "due_text": "on Wednesday next week",
+        "project": "Canyonero"
+      },
+      {
+        "id": "globex-0008-c2",
+        "who": "Frank Grimes",
+        "to_whom": "Professor Frink",
+        "what": "pass the screenshots of the affected users",
+        "due": "2026-09-25",
+        "due_text": "the day after tomorrow",
+        "project": "Canyonero"
+      }
+    ]
+  },
+  "mentions": [
+    "globex-0007-c2"
+  ],
+  "not_commitments": [
+    "Frink says that if he has the time he will also slip in the reviews fix (a hypothesis, not a commitment)."
+  ]
+}

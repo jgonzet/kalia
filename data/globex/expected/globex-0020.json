@@ -1,0 +1,44 @@
+{
+  "document_id": "globex-0020",
+  "company": "globex",
+  "type": "chat",
+  "date": "2026-10-07",
+  "participants": [
+    "Frank Grimes",
+    "Manjula Nahasapeemapetilon",
+    "Professor Frink"
+  ],
+  "projects": [],
+  "brief": "Chat between Frank, Manjula and Frink about the build pipeline, an internal tool that does not belong to a project.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0020-c1",
+        "who": "Manjula Nahasapeemapetilon",
+        "to_whom": "Professor Frink",
+        "what": "add an automatic packaging step to the build pipeline",
+        "due": "2026-10-21",
+        "due_text": "in two weeks",
+        "project": null
+      },
+      {
+        "id": "globex-0020-c2",
+        "who": "Professor Frink",
+        "to_whom": "Manjula Nahasapeemapetilon",
+        "what": "give access to the build server",
+        "due": null,
+        "due_text": "as soon as I set it up",
+        "project": null
+      },
+      {
+        "id": "globex-0020-c3",
+        "who": "Frank Grimes",
+        "to_whom": "Manjula Nahasapeemapetilon",
+        "what": "put together the list of which builds QA needs each week",
+        "due": "2026-10-12",
+        "due_text": "on Monday the 12th",
+        "project": null
+      }
+    ]
+  }
+}

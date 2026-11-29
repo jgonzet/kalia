@@ -1,0 +1,68 @@
+{
+  "document_id": "globex-0018",
+  "company": "globex",
+  "type": "meeting",
+  "date": "2026-10-06",
+  "participants": [
+    "Frank Grimes",
+    "Milhouse Van Houten",
+    "Edna Krabappel",
+    "Selma Bouvier"
+  ],
+  "projects": [
+    "Whacking Day"
+  ],
+  "brief": "QA retro on the test builds of the Whacking Day demo.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0018-c1",
+        "who": "Milhouse Van Houten",
+        "to_whom": "Edna Krabappel",
+        "what": "send the prioritized critical bugs",
+        "due": "2026-10-07",
+        "due_text": "tomorrow",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0018-c2",
+        "who": "Edna Krabappel",
+        "to_whom": "Milhouse Van Houten",
+        "what": "fix the crashes of the demo build",
+        "due": "2026-10-16",
+        "due_text": "on Friday next week",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0018-c3",
+        "who": "Selma Bouvier",
+        "to_whom": "Frank Grimes",
+        "what": "correct the enemy animations that cut off",
+        "due": "2026-10-13",
+        "due_text": "within a week",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0018-c4",
+        "who": "Frank Grimes",
+        "to_whom": "Milhouse Van Houten",
+        "what": "set up a playtest session with outside people",
+        "due": null,
+        "due_text": null,
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0018-c5",
+        "who": "Milhouse Van Houten",
+        "to_whom": "Frank Grimes",
+        "what": "send the QA report of the demo",
+        "due": "2026-10-27",
+        "due_text": "on Tuesday the 27th",
+        "project": "Whacking Day"
+      }
+    ]
+  },
+  "mentions": [
+    "globex-0005-c1"
+  ]
+}

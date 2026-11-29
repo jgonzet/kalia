@@ -1,0 +1,61 @@
+{
+  "document_id": "globex-0021",
+  "company": "globex",
+  "type": "meeting",
+  "date": "2026-10-08",
+  "participants": [
+    "Frank Grimes",
+    "Lenny Leonard"
+  ],
+  "projects": [
+    "El Barto",
+    "Canyonero",
+    "Itchy & Scratchy Land",
+    "Whacking Day"
+  ],
+  "brief": "Frank's weekly 1:1 with Lenny: review of the four projects.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0021-c1",
+        "who": "Lenny Leonard",
+        "to_whom": "Frank Grimes",
+        "what": "send the festival's technical requirements for the demo",
+        "due": "2026-10-20",
+        "due_text": "on Tuesday the 20th",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0021-c2",
+        "who": "Frank Grimes",
+        "to_whom": "Lenny Leonard",
+        "what": "deliver the contingency plan of the Whacking Day demo",
+        "due": "2026-10-22",
+        "due_text": "in two weeks",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0021-c3",
+        "who": "Frank Grimes",
+        "to_whom": "Lenny Leonard",
+        "what": "send a summary of the assets still missing for the demo, based on Marge's list",
+        "due": null,
+        "due_text": null,
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0021-c4",
+        "who": "Lenny Leonard",
+        "to_whom": "Frank Grimes",
+        "what": "talk to Marge about bringing a temporary animator onto Whacking Day",
+        "due": null,
+        "due_text": null,
+        "project": "Whacking Day"
+      }
+    ]
+  },
+  "mentions": [
+    "globex-0014-c1",
+    "globex-0012-c5"
+  ]
+}

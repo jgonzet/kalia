@@ -1,0 +1,60 @@
+{
+  "document_id": "globex-0006",
+  "company": "globex",
+  "type": "meeting",
+  "date": "2026-09-21",
+  "participants": [
+    "Frank Grimes",
+    "Marge Simpson",
+    "Selma Bouvier",
+    "Helen Lovejoy",
+    "Edna Krabappel"
+  ],
+  "projects": [
+    "Whacking Day"
+  ],
+  "brief": "Art meeting: enemies of the Whacking Day demo.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0006-c1",
+        "who": "Helen Lovejoy",
+        "to_whom": "Marge Simpson",
+        "what": "deliver the concept of the three main enemies of the demo",
+        "due": "2026-10-02",
+        "due_text": "on Friday, October 2",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0006-c2",
+        "who": "Selma Bouvier",
+        "to_whom": "Frank Grimes",
+        "what": "redo the walk cycle of the basic enemy with the new design",
+        "due": "2026-10-19",
+        "due_text": "in four weeks",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0006-c3",
+        "who": "Edna Krabappel",
+        "to_whom": "Selma Bouvier",
+        "what": "send the collision sizes of the enemies",
+        "due": "2026-09-23",
+        "due_text": "the day after tomorrow",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0006-c4",
+        "who": "Frank Grimes",
+        "to_whom": "Marge Simpson",
+        "what": "confirm when the demo enemies are frozen",
+        "due": null,
+        "due_text": "as soon as the milestone plan is approved",
+        "project": "Whacking Day"
+      }
+    ]
+  },
+  "mentions": [
+    "globex-0002-c2"
+  ]
+}

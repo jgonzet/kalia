@@ -1,0 +1,28 @@
+{
+  "document_id": "globex-0010",
+  "company": "globex",
+  "type": "email",
+  "date": "2026-09-25",
+  "participants": [
+    "Frank Grimes",
+    "Lenny Leonard"
+  ],
+  "projects": [
+    "El Barto",
+    "Canyonero",
+    "Itchy & Scratchy Land",
+    "Whacking Day"
+  ],
+  "author": "Frank Grimes",
+  "brief": "Frank sends Lenny the weekly report of the four projects. Information only: no new commitments.",
+  "extractions": {
+    "commitments": []
+  },
+  "mentions": [
+    "globex-0002-c1",
+    "globex-0007-c3"
+  ],
+  "not_commitments": [
+    "Frank says that, with luck, the Itchy & Scratchy Land thing gets wrapped up next week (vague intention, not a commitment)."
+  ]
+}

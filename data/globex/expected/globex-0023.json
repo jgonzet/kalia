@@ -1,0 +1,102 @@
+{
+  "document_id": "globex-0023",
+  "company": "globex",
+  "type": "meeting",
+  "date": "2026-10-09",
+  "participants": [
+    "Frank Grimes",
+    "Hank Scorpio",
+    "Lenny Leonard",
+    "Seymour Skinner",
+    "Milhouse Van Houten",
+    "Patty Bouvier",
+    "Selma Bouvier",
+    "Professor Frink",
+    "Edna Krabappel"
+  ],
+  "projects": [
+    "Canyonero",
+    "Whacking Day"
+  ],
+  "brief": "Long meeting: coordination of the Canyonero update and review of the Whacking Day demo.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0023-c1",
+        "who": "Patty Bouvier",
+        "to_whom": "Frank Grimes",
+        "what": "publish the teaser of the season update",
+        "due": "2026-11-06",
+        "due_text": "on November 6",
+        "project": "Canyonero"
+      },
+      {
+        "id": "globex-0023-c2",
+        "who": "Professor Frink",
+        "to_whom": "Frank Grimes",
+        "what": "have the servers ready for the update peak",
+        "due": "2026-11-16",
+        "due_text": "on Monday, November 16",
+        "project": "Canyonero"
+      },
+      {
+        "id": "globex-0023-c3",
+        "who": "Edna Krabappel",
+        "to_whom": "Frank Grimes",
+        "what": "polish the tower controls of the demo",
+        "due": "2026-10-23",
+        "due_text": "on Friday the 23rd",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0023-c4",
+        "who": "Milhouse Van Houten",
+        "to_whom": "Lenny Leonard",
+        "what": "finish the regression plan of the update",
+        "due": "2026-10-16",
+        "due_text": "on Friday next week",
+        "project": "Canyonero"
+      },
+      {
+        "id": "globex-0023-c5",
+        "who": "Selma Bouvier",
+        "to_whom": "Frank Grimes",
+        "what": "deliver the boss animations of the demo",
+        "due": "2026-10-26",
+        "due_text": "on Monday the 26th",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0023-c6",
+        "who": "Seymour Skinner",
+        "to_whom": "Hank Scorpio",
+        "what": "make sure the demo runs at 60 fps on the festival PC",
+        "due": "2026-11-06",
+        "due_text": "a week before the delivery",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0023-c7",
+        "who": "Frank Grimes",
+        "to_whom": "Hank Scorpio",
+        "what": "send the status of the demo",
+        "due": null,
+        "due_text": "every Friday",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0023-c8",
+        "who": "Hank Scorpio",
+        "to_whom": "Frank Grimes",
+        "what": "approve the budget of the season ad campaign",
+        "due": "2026-10-13",
+        "due_text": "on Tuesday the 13th",
+        "project": "Canyonero"
+      }
+    ]
+  },
+  "mentions": [
+    "globex-0018-c5",
+    "globex-0016-c1"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "document_id": "globex-0005",
+  "company": "globex",
+  "type": "chat",
+  "date": "2026-09-18",
+  "participants": [
+    "Frank Grimes",
+    "Milhouse Van Houten"
+  ],
+  "projects": [
+    "Whacking Day"
+  ],
+  "brief": "Frank and Milhouse put together the QA plan of the Whacking Day demo.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0005-c1",
+        "who": "Milhouse Van Houten",
+        "to_whom": "Frank Grimes",
+        "what": "put together the test plan of the Whacking Day demo",
+        "due": "2026-09-25",
+        "due_text": "on Friday next week",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0005-c2",
+        "who": "Frank Grimes",
+        "to_whom": "Milhouse Van Houten",
+        "what": "pass Edna's build as soon as it is available",
+        "due": null,
+        "due_text": null,
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0005-c3",
+        "who": "Milhouse Van Houten",
+        "to_whom": "Frank Grimes",
+        "what": "send a first list of bugs from the test build",
+        "due": "2026-09-21",
+        "due_text": "on Monday",
+        "project": "Whacking Day"
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "globex",
+  "name": "Globex Games",
+  "description": "Independent Argentine video game studio with four titles at different stages.",
+  "language": "en",
+  "user_id": "globex-p05",
+  "reference_date": "2026-10-12",
+  "held_out": ["globex-0025"]
+}

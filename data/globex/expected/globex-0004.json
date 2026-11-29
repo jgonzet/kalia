@@ -1,0 +1,47 @@
+{
+  "document_id": "globex-0004",
+  "company": "globex",
+  "type": "email",
+  "date": "2026-09-17",
+  "participants": [
+    "Frank Grimes",
+    "Seymour Skinner",
+    "Professor Frink"
+  ],
+  "projects": [
+    "El Barto"
+  ],
+  "author": "Frank Grimes",
+  "brief": "Frank asks Skinner and Frink for an estimate of the El Barto co-op netcode. The email includes their replies accepting.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0004-c1",
+        "who": "Seymour Skinner",
+        "to_whom": "Frank Grimes",
+        "what": "send the effort estimate of the co-op netcode",
+        "due": "2026-10-06",
+        "due_text": "on October 6",
+        "project": "El Barto"
+      },
+      {
+        "id": "globex-0004-c2",
+        "who": "Professor Frink",
+        "to_whom": "Frank Grimes",
+        "what": "prepare a summary of where the sync between players stands today",
+        "due": "2026-09-24",
+        "due_text": "on Thursday the 24th",
+        "project": "El Barto"
+      },
+      {
+        "id": "globex-0004-c3",
+        "who": "Frank Grimes",
+        "to_whom": "Seymour Skinner",
+        "what": "organize the internal alpha test with two players",
+        "due": "2026-09-18",
+        "due_text": "tomorrow",
+        "project": "El Barto"
+      }
+    ]
+  }
+}

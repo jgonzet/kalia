@@ -1,0 +1,41 @@
+{
+  "document_id": "globex-0019",
+  "company": "globex",
+  "type": "email",
+  "date": "2026-10-06",
+  "participants": [
+    "Frank Grimes",
+    "Seymour Skinner",
+    "Lenny Leonard"
+  ],
+  "projects": [
+    "El Barto"
+  ],
+  "author": "Seymour Skinner",
+  "brief": "Skinner replies to Frank and Lenny with the El Barto netcode estimate and the next step. The email includes Frank's reply to Lenny.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0019-c1",
+        "who": "Seymour Skinner",
+        "to_whom": "Frank Grimes",
+        "what": "put together the technical design of the netcode with reconnection",
+        "due": "2026-10-28",
+        "due_text": "on October 28",
+        "project": "El Barto"
+      },
+      {
+        "id": "globex-0019-c2",
+        "who": "Frank Grimes",
+        "to_whom": "Lenny Leonard",
+        "what": "send a summary of the estimate's impact on the schedule",
+        "due": "2026-10-20",
+        "due_text": "on October 20",
+        "project": "El Barto"
+      }
+    ]
+  },
+  "mentions": [
+    "globex-0004-c1"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "document_id": "globex-0015",
+  "company": "globex",
+  "type": "meeting",
+  "date": "2026-10-02",
+  "participants": [
+    "Frank Grimes",
+    "Hank Scorpio",
+    "Lenny Leonard",
+    "Manjula Nahasapeemapetilon",
+    "Helen Lovejoy",
+    "Edna Krabappel"
+  ],
+  "projects": [
+    "Itchy & Scratchy Land"
+  ],
+  "brief": "Itchy & Scratchy Land prototype follow-up with Scorpio: park editor and concept art.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0015-c1",
+        "who": "Manjula Nahasapeemapetilon",
+        "to_whom": "Frank Grimes",
+        "what": "show a first version of the park editor",
+        "due": "2026-10-23",
+        "due_text": "in three weeks",
+        "project": "Itchy & Scratchy Land"
+      },
+      {
+        "id": "globex-0015-c2",
+        "who": "Edna Krabappel",
+        "to_whom": "Manjula Nahasapeemapetilon",
+        "what": "send the list of ride placement features",
+        "due": "2026-10-07",
+        "due_text": "on Wednesday",
+        "project": "Itchy & Scratchy Land"
+      },
+      {
+        "id": "globex-0015-c3",
+        "who": "Helen Lovejoy",
+        "to_whom": "Hank Scorpio",
+        "what": "send the three final concepts of the park",
+        "due": "2026-10-30",
+        "due_text": "on October 30",
+        "project": "Itchy & Scratchy Land"
+      },
+      {
+        "id": "globex-0015-c4",
+        "who": "Hank Scorpio",
+        "to_whom": "Lenny Leonard",
+        "what": "define the budget ceiling of the prototype",
+        "due": "2026-10-16",
+        "due_text": "by October 16",
+        "project": "Itchy & Scratchy Land"
+      },
+      {
+        "id": "globex-0015-c5",
+        "who": "Lenny Leonard",
+        "to_whom": "Frank Grimes",
+        "what": "assemble the team that will review the prototype",
+        "due": null,
+        "due_text": null,
+        "project": "Itchy & Scratchy Land"
+      }
+    ]
+  }
+}

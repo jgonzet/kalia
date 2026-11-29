@@ -1,0 +1,40 @@
+{
+  "document_id": "globex-0002",
+  "company": "globex",
+  "type": "email",
+  "date": "2026-09-15",
+  "participants": [
+    "Frank Grimes",
+    "Lenny Leonard"
+  ],
+  "projects": [
+    "Whacking Day"
+  ],
+  "author": "Lenny Leonard",
+  "brief": "Lenny writes to Frank and they settle by email the milestone plan of the Whacking Day demo: what each one delivers and by when. The email includes Frank's reply accepting.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0002-c1",
+        "who": "Frank Grimes",
+        "to_whom": "Lenny Leonard",
+        "what": "send the milestone plan of the Whacking Day demo, with delivery dates per area",
+        "due": "2026-09-18",
+        "due_text": "on Friday",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0002-c2",
+        "who": "Lenny Leonard",
+        "to_whom": "Frank Grimes",
+        "what": "get Scorpio's approval for the milestone plan",
+        "due": "2026-09-21",
+        "due_text": "on Monday",
+        "project": "Whacking Day"
+      }
+    ]
+  },
+  "mentions": [
+    "globex-0001-c4"
+  ]
+}

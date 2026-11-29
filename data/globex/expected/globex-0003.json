@@ -1,0 +1,39 @@
+{
+  "document_id": "globex-0003",
+  "company": "globex",
+  "type": "chat",
+  "date": "2026-09-16",
+  "participants": [
+    "Frank Grimes",
+    "Edna Krabappel"
+  ],
+  "projects": [
+    "Whacking Day"
+  ],
+  "brief": "Frank and Edna coordinate the test build of the Whacking Day demo.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0003-c1",
+        "who": "Edna Krabappel",
+        "to_whom": "Frank Grimes",
+        "what": "put together a test build with the four towers",
+        "due": "2026-09-18",
+        "due_text": "on Friday",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0003-c2",
+        "who": "Frank Grimes",
+        "to_whom": "Edna Krabappel",
+        "what": "send the list of pending gameplay items of the demo",
+        "due": "2026-09-16",
+        "due_text": "today",
+        "project": "Whacking Day"
+      }
+    ]
+  },
+  "not_commitments": [
+    "Edna says that if the pathfinding is not ready in time she will say so (conditional, not a commitment)."
+  ]
+}

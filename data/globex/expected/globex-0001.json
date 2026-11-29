@@ -1,0 +1,57 @@
+{
+  "document_id": "globex-0001",
+  "company": "globex",
+  "type": "meeting",
+  "date": "2026-09-14",
+  "participants": [
+    "Frank Grimes",
+    "Lenny Leonard",
+    "Milhouse Van Houten",
+    "Patty Bouvier"
+  ],
+  "projects": [
+    "Whacking Day",
+    "Canyonero"
+  ],
+  "brief": "Weekly Production meeting: priority of the Whacking Day demo and status of Canyonero.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0001-c1",
+        "who": "Milhouse Van Houten",
+        "to_whom": "Frank Grimes",
+        "what": "send the list of open Canyonero bugs",
+        "due": "2026-09-16",
+        "due_text": "on Wednesday",
+        "project": "Canyonero"
+      },
+      {
+        "id": "globex-0001-c2",
+        "who": "Patty Bouvier",
+        "to_whom": "Frank Grimes",
+        "what": "send a summary of the Canyonero store reviews",
+        "due": "2026-09-18",
+        "due_text": "this Friday",
+        "project": "Canyonero"
+      },
+      {
+        "id": "globex-0001-c3",
+        "who": "Frank Grimes",
+        "to_whom": "Lenny Leonard",
+        "what": "look into how to reshuffle the QA shifts to make the Whacking Day demo",
+        "due": null,
+        "due_text": null,
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0001-c4",
+        "who": "Lenny Leonard",
+        "to_whom": "Frank Grimes",
+        "what": "talk to Scorpio to confirm the budget for taking part in the games festival",
+        "due": null,
+        "due_text": null,
+        "project": "Whacking Day"
+      }
+    ]
+  }
+}

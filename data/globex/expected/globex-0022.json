@@ -1,0 +1,48 @@
+{
+  "document_id": "globex-0022",
+  "company": "globex",
+  "type": "email",
+  "date": "2026-10-08",
+  "participants": [
+    "Frank Grimes",
+    "Helen Lovejoy",
+    "Marge Simpson"
+  ],
+  "projects": [
+    "Whacking Day",
+    "El Barto"
+  ],
+  "author": "Frank Grimes",
+  "brief": "Frank asks Helen, copying Marge, for enemy concepts for Whacking Day and El Barto. The email includes Helen's and Marge's replies accepting.",
+  "extractions": {
+    "commitments": [
+      {
+        "id": "globex-0022-c1",
+        "who": "Helen Lovejoy",
+        "to_whom": "Frank Grimes",
+        "what": "deliver the second batch of enemy concepts for the demo",
+        "due": "2026-10-22",
+        "due_text": "on Thursday the 22nd",
+        "project": "Whacking Day"
+      },
+      {
+        "id": "globex-0022-c2",
+        "who": "Helen Lovejoy",
+        "to_whom": "Frank Grimes",
+        "what": "send enemy sketches for El Barto",
+        "due": "2026-11-05",
+        "due_text": "on November 5",
+        "project": "El Barto"
+      },
+      {
+        "id": "globex-0022-c3",
+        "who": "Marge Simpson",
+        "to_whom": "Helen Lovejoy",
+        "what": "give feedback on the concepts",
+        "due": null,
+        "due_text": "two days after receiving them",
+        "project": "Whacking Day"
+      }
+    ]
+  }
+}
