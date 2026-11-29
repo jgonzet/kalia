@@ -7,7 +7,7 @@ The chat bank measures what the LLM does with a list of commitments that is alre
 Each question gives the LLM a controlled list: the commitments the question needs (`needed`) plus some it does not
 (`noise`), and the answer is judged against that. Both sets are computed from conditions over the `expected` files, like
 the retrieval bank (`scripts/dataset/retrieval_bank.py`, whose conditions and context this file reuses); the conditions are
-written in `scripts/dataset/chat_bank_<company>.py`. Nothing here imports `app/`. Formats and limits: docs/DATASET.md ("Chat bank").
+written in `scripts/dataset/chat_bank_<company>.py`. Nothing here imports `app/`. Formats and limits: docs/QUESTION_BANKS.md ("Chat bank").
 
 A published question is never edited: if the computed record of a published question stops matching the file, the
 script stops and says so; the fix is a new `version` of that question.

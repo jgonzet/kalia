@@ -8,7 +8,7 @@ that changes no question is NOT DETECTED: the bank would not notice if that beha
 
 Run it after adding questions to the bank, and after adding or changing a rule of the retriever. Exit code 1 means a
 mutation went undetected without being listed as a known blind spot; the fix is a new bank question for that behaviour
-(docs/DATASET.md, "Adding questions"). A known blind spot that becomes detected is reported too, so its note can be removed.
+(docs/QUESTION_BANKS.md, "Adding questions"). A known blind spot that becomes detected is reported too, so its note can be removed.
 
 Adding a rule to `app/answering/retrieval.py` means adding the mutation that breaks it here: the `patches` of a `Mutation`
 replace attributes of that module (constants, functions) or the retriever itself. This script depends on the names in that

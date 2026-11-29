@@ -110,7 +110,7 @@ def check_company(company_dir: Path, allow_pending: bool) -> tuple[list[str], li
         seen_commitments |= check_expected(expected, people, projects, seen_commitments, errors)
         for c in expected.get("extractions", {}).get("commitments", []):
             if len(content_words(c["what"])) < MIN_JUDGEABLE_WORDS:
-                warnings.append(f"{c['id']}: `what` has fewer than {MIN_JUDGEABLE_WORDS} words of four letters or more, so the judge of the chat cannot tell it from others (docs/DATASET.md, \"Chat bank\")")
+                warnings.append(f"{c['id']}: `what` has fewer than {MIN_JUDGEABLE_WORDS} words of four letters or more, so the judge of the chat cannot tell it from others (docs/QUESTION_BANKS.md, \"What the judge needs from the dataset\")")
 
         if doc_id not in document_files:
             continue

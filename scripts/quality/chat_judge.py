@@ -20,7 +20,7 @@ A paraphrase that shares fewer than half of the four-letter words of a commitmen
 left out and its line as invented); a line stands for one commitment, so two said in one line count one; the direction is
 judged only on lines with an arrow; dates are read in the forms of `dates_in` only; people by the name parts of four
 letters or more (`MIN_NAME_PART`) and by the words in `USER_WORDS`. What the data must keep for it to work is in
-docs/DATASET.md ("What the judge needs from the dataset"). Making it read many more forms is future work.
+docs/QUESTION_BANKS.md ("What the judge needs from the dataset"). Making it read many more forms is future work.
 `scripts/quality/checks/check_chat_judge.py` shows what it tells apart and `tests/test_chat_judge.py` pins down its parts.
 """
 

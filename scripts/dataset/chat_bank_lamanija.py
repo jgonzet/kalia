@@ -1,6 +1,6 @@
 """Questions of the chat bank of `data/lamanija/`. The engine and the file format: scripts/dataset/chat_bank.py and
-docs/DATASET.md ("Chat bank"); the conditions it is built from and the meaning of every term: scripts/dataset/retrieval_bank.py
-and docs/DATASET.md ("What each term means").
+docs/QUESTION_BANKS.md ("Chat bank"); the conditions it is built from and the meaning of every term: scripts/dataset/retrieval_bank.py
+and docs/QUESTION_BANKS.md ("What each term means").
 
 Each question says, with a condition over one commitment, what a correct answer contains (`needed`), and with kinds of
 noise what else the LLM is given: the commitments a retrieval could let through (the opposite direction, the same person

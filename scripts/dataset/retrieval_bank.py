@@ -6,7 +6,7 @@
 Each question of the bank is defined in `scripts/dataset/retrieval_bank_<company>.py` as a condition over one commitment
 (`Cond`). The correct answer is every commitment of the `expected` files that meets the condition; the condition's
 text is stored in the file as `rule`. Nothing here imports `app/`: the answers must not come from the code under test.
-Formats, definitions of each term and how to extend the bank: docs/DATASET.md ("Retrieval bank").
+Formats, definitions of each term and how to extend the bank: docs/QUESTION_BANKS.md.
 
 A published question is never edited: if the computed answer of a published question stops matching the file (the
 `expected` files changed, or the spec did), the script stops and says so; the fix is a new `version` of that question.
