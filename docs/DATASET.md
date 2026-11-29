@@ -26,7 +26,7 @@ A company is a folder `data/<company>/`, `<company>` being the `id` of its `comp
 - `check_dataset.py` also needs an `expected` file per document.
 - A complete company also has `story.md`, `ORGCHART.md` and `questions.jsonl`; the banks are optional.
 
-The order of the work is in the project's `CLAUDE.md` ("Synthetic dataset"). The generator's rules ask for Spanish texts; `globex`, the English company, was translated from `lamanija` instead.
+The order of the work is in the project's `CLAUDE.md` ("Synthetic dataset"). The generator writes in the company's `language`; `globex`, the English company, was translated from `lamanija` instead of generated.
 
 ## `story.md`
 
