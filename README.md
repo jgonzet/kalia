@@ -116,11 +116,11 @@ curl -X POST http://localhost:8000/documents \
 ## Known limitations
 
 - `POST /documents` extracts commitments only with a real LLM backend (not the fake one). With the fake one, or if the call fails, the document is stored and the response says `extracted: false`.
-- The Docker image carries only the files needed to load the sample company (`data/lamanija/`: catalog, documents and answer keys), not the question banks or the scripts (except `scripts/operate/check_llm.py`). The evaluation and loading scripts run on the host.
+- The Docker image carries only the files needed to load the sample company (`data/lamanija/`: catalog, documents and saved extraction), not the question banks or the scripts (except `scripts/operate/check_llm.py`). The evaluation and loading scripts run on the host.
 - The database inside Docker is deleted with the container (`docker compose down`): nothing you send is kept between runs. Outside Docker, `DB_PATH` is a file that stays.
 - Only Ollama has been tried against a real model. The `anthropic` and `openai_compatible` backends have not been tried with a real API key.
 - Single user, no authentication.
-- Content is synthetic and in Spanish.
+- Content is synthetic. The default sample is in Spanish; a second one, Globex Games (`SAMPLE_COMPANY=globex`), has the same commitments in English, with its own names and tone, but the retrieval rules and the answering prompt only understand Spanish yet (#62, #63).
 - Commitments have no status: all extracted commitments are treated as open. The chat marks each one as `atrasado` (its due date is before "today"), `pendiente` or `sin fecha`, computed by the code; `atrasado` only says the date passed, not that nothing was done.
 - Extraction with a local model finds about half of the commitments (see "Evaluate the extraction"): it skips some documents altogether, writes a short name ("Burns") where the catalog has the full one, so that commitment is discarded, and gets the relative dates wrong more than half of the time. What the chat can answer starts from there (#26).
 - The chat is only as good as its model. With `qwen2.5:14b` it says about two thirds of the commitments a question needs (365 to 384 of 564 in four runs of the chat bank, 2026-10-19), adds some that were noise, and sometimes inverts the direction of a line or changes a person. It does worst on the whole list ("¿Cómo viene todo?") and on "mi jefe". It cannot answer questions about the hierarchy ("¿quién es el jefe de mi jefe?"): the prompt carries the commitments, not the org chart. The page shows the `##` headings of an answer as titles but any other Markdown (`**`) appears raw. The answering prompt is in Spanish, like the data; the extraction prompt is in English. Numbers per category: "Evaluate the chat".
@@ -244,7 +244,7 @@ Read the numbers with these limits in mind:
 
 ## Documentation
 
-`docs/SPEC.md` defines the V0 scope, `docs/VISION.md` the product direction, `docs/DATASET.md` the format of the synthetic dataset, `docs/QUESTION_BANKS.md` the question banks that measure retrieval and chat, `docs/PROGRESS.md` logs closed work, `docs/DECISIONS.md` logs technical decisions and `docs/MEASUREMENTS.md` logs how long the app takes with a real LLM, on which machine. Pending work is tracked as GitHub Issues.
+`docs/SPEC.md` defines the V0 scope, `docs/VISION.md` the product direction, `docs/DATASET.md` the format of the synthetic dataset, `docs/QUESTION_BANKS.md` the question banks that measure retrieval and chat, `docs/PROGRESS.md` logs closed work, `docs/DECISIONS.md` logs technical decisions and `docs/MEASUREMENTS.md` logs how long the app takes with a real LLM, on which machine. Older entries of both logs are in `docs/PROGRESS_ARCHIVE.md` and `docs/DECISIONS_ARCHIVE.md`, kept apart to save tokens during development: the files read in each session stay short. Pending work is tracked as GitHub Issues.
 
 ## License
 
