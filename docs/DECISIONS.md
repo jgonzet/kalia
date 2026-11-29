@@ -4,6 +4,13 @@ Real choices between alternatives, newest at the top. This file is also filled i
 
 Superseded decisions are in [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md); this file keeps the ones still in force.
 
+## No text hash in the dataset: git is the record of edited texts
+Date: 2026-11-29
+Chose: the `expected` files no longer carry `text_sha256`, and `check_dataset.py` loses `--stamp` and the check that failed when a text changed after being accepted. A reviewed text is simply committed.
+Rejected: keeping the hash (in a one-person repo git already records every edit to a text, and the hash added a step every time a document was touched, for a protection git's diff gives too).
+Why: what the hash forced, re-checking a text against its `expected` file after an edit, stays as a rule in `CLAUDE.md`.
+Source: this commit.
+
 ## The sample's commitments come from a saved real extraction, and `expected` leaves the app
 Date: 2026-11-13
 Chose: `COMMITMENTS_SOURCE` is `saved` (the default) or `extraction`. `saved` loads the extraction described in "A saved extraction is a JSON file..." and the chat page says which model made it and when. `ExpectedCommitmentsReader` is removed; the evaluation scripts still read the `expected` files themselves. The image copies `data/lamanija/extracted/` instead of `expected/`.
@@ -277,6 +284,7 @@ Date: 2026-10-09
 Chose: the generating session writes the texts, runs `check_dataset.py --allow-pending` and reports; it does not stamp or commit. The reviewing session reads every text against its `expected` file and runs `--stamp`.
 Rejected: generating and reviewing in one session (nobody checks the writer's work); one subagent per batch (each starts cold and re-reads all the context, with less consistency between batches).
 Source: issue #7, commit b45145c; replaces the external chatbot of `docs/PLAN.md` section 13.
+Refined 2026-11-29: there is no `--stamp` any more; the reviewing session accepts the texts by committing them (see "No text hash in the dataset...").
 
 ## The synthetic documents are committed to the repo
 Date: 2026-10-09

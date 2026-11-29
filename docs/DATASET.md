@@ -37,7 +37,6 @@ Markdown, pasted whole into every generation batch. A blockquote header states t
 | `extractions.commitments` | list of commitments (below). The key `extractions` missing means "designed, not annotated yet"; an empty list means "annotated, nothing to extract" |
 | `mentions` | ids of commitments of other documents that this text names without promising them again |
 | `not_commitments` | phrases the text must contain that are not commitments (conditionals, hypotheses); an extractor that returns them makes a false positive |
-| `text_sha256` | hash of the accepted text; `null` until the document is accepted |
 
 A commitment: `id` (`<document id>-cN`), `who`, `to_whom`, `what` (at least three words of four letters or more, so the judge of the chat can find it: see "What the judge needs from the dataset"), `due` (`YYYY-MM-DD` or `null`), `due_text` (the deadline phrase as the text says it, or `null`; for diagnosis only, the app does not use it) and `project` (name or `null`).
 
@@ -88,7 +87,7 @@ participants: Lalo Landa, Seymour Skinner, Profesor Frink
 <free text>
 ```
 
-`participants` are names from `people.jsonl` separated by `, `. `text_sha256` in the `expected` file is the SHA-256 (UTF-8) of the text after the closing `---`, stripped of leading and trailing whitespace; the header is not hashed because the check compares it field by field.
+`participants` are names from `people.jsonl` separated by `, `.
 
 ## `questions.jsonl`
 
@@ -275,12 +274,10 @@ To write a batch of documents:
 1. Read `base.md`, the `types/` file of each document's type, `fields/`, the company's catalog, `story.md` whole and the `expected` files of the batch. For each id in `mentions`, also read that commitment in its `expected` file and, if already written, the text of its document.
 2. Write `documents/<document id>.md` for each, following its `expected` file (`brief`, `author`, commitments, `mentions`, `not_commitments`).
 3. Run `uv run scripts/dataset/check_dataset.py --allow-pending`, then read every new text: that it contains exactly its commitments, with the deadlines worded as `due_text`, is not fully checked by the script (it only warns when a `due_text` is missing from the text). Whoever generates the batch does this review and reports it per document (anything odd, and which texts are worth a look); the owner can open any text.
-4. Accept the texts with `--stamp`, which fills in `text_sha256`.
 
 ## Checking the dataset
 
-`uv run scripts/dataset/check_dataset.py [company ...]` (standard library only). Flags: `--stamp` fills in `text_sha256` of every present document; `--allow-pending` does not fail on `expected` files without a document yet. It checks (a `due_text` missing from its text is only a warning):
+`uv run scripts/dataset/check_dataset.py [company ...]` (standard library only). Flag: `--allow-pending` does not fail on `expected` files without a document yet. It checks (a `due_text` missing from its text is only a warning):
 - Every document has an `expected` file and the other way round; the header `id` equals the file name; `type`, `date` and `participants` match the `expected` file; `participants` and `projects` are names from the catalog.
-- `text_sha256` matches the text.
 - If `retrieval_bank.jsonl` exists, it is recomputed from its spec and the `expected` files: it fails when the answer of a published question has changed (see "Retrieval bank"). The same goes for `chat_bank.jsonl` (see "Chat bank").
 - Commitment ids are unique and of the form `<document id>-cN` (numbers need not be contiguous); `who` and `to_whom` are participants of the document; `project` is one of the document's projects or `null`; every `mentions` id is a commitment of an earlier document.

@@ -1,13 +1,12 @@
 """Check that the documents and the expected files of a synthetic dataset agree, and that its retrieval bank and its chat bank still match them.
 
-Usage: uv run scripts/dataset/check_dataset.py [company ...] [--stamp] [--allow-pending]
+Usage: uv run scripts/dataset/check_dataset.py [company ...] [--allow-pending]
 
 Formats are defined in docs/DATASET.md. Whether a text really contains each
 commitment is not checked here: that stays a manual review.
 """
 
 import argparse
-import hashlib
 import json
 import re
 import sys
@@ -50,11 +49,6 @@ def parse_document(path: Path) -> tuple[dict[str, str], str]:
     return header, "\n".join(lines[end + 1 :])
 
 
-def text_hash(body: str) -> str:
-    """SHA-256 of the body, stripped, as defined in docs/DATASET.md."""
-    return hashlib.sha256(body.strip().encode("utf-8")).hexdigest()
-
-
 def check_expected(
     expected: dict,
     people: set[str],
@@ -90,7 +84,7 @@ def check_expected(
     return ids
 
 
-def check_company(company_dir: Path, stamp: bool, allow_pending: bool) -> tuple[list[str], list[str]]:
+def check_company(company_dir: Path, allow_pending: bool) -> tuple[list[str], list[str]]:
     """Run every check for one company; return the error and warning messages."""
     errors: list[str] = []
     warnings: list[str] = []
@@ -139,16 +133,6 @@ def check_company(company_dir: Path, stamp: bool, allow_pending: bool) -> tuple[
         for c in expected.get("extractions", {}).get("commitments", []):
             if c["due_text"] and c["due_text"].lower() not in body.lower():
                 warnings.append(f"{c['id']}: due_text {c['due_text']!r} not found in the text")
-        digest = text_hash(body)
-        if stamp:
-            if expected.get("text_sha256") != digest:
-                expected["text_sha256"] = digest
-                path.write_text(json.dumps(expected, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-                print(f"{doc_id}: text_sha256 stamped")
-        elif expected.get("text_sha256") is None:
-            errors.append(f"{doc_id}: text_sha256 is null (run with --stamp once the text is accepted)")
-        elif expected["text_sha256"] != digest:
-            errors.append(f"{doc_id}: text changed since text_sha256 was stamped")
     errors += [f"retrieval bank: {problem}" for problem in check_company_bank(company_dir)]
     errors += [f"chat bank: {problem}" for problem in check_company_chat_bank(company_dir)]
     return errors, warnings
@@ -157,14 +141,13 @@ def check_company(company_dir: Path, stamp: bool, allow_pending: bool) -> tuple[
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("companies", nargs="*", help="company folders under data/ (default: all)")
-    parser.add_argument("--stamp", action="store_true", help="fill in text_sha256 of every present document")
     parser.add_argument("--allow-pending", action="store_true", help="do not fail on expected files without a document yet")
     args = parser.parse_args()
 
     names = args.companies or sorted(p.parent.name for p in DATA_DIR.glob("*/company.json"))
     all_errors: list[str] = []
     for name in names:
-        errors, warnings = check_company(DATA_DIR / name, args.stamp, args.allow_pending)
+        errors, warnings = check_company(DATA_DIR / name, args.allow_pending)
         all_errors += [f"[{name}] {e}" for e in errors]
         for w in warnings:
             print(f"[{name}] warning: {w}")

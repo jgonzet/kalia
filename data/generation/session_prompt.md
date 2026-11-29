@@ -23,7 +23,7 @@ Sos la sesión que **genera** los documentos sintéticos de `data/lamanija/`. Ot
 ## Qué no hacer
 
 - No modifiques `expected/`, `story.md`, el catálogo ni `data/generation/`. Si algo no se puede escribir tal como está (un compromiso contradice un hecho de `story.md`, una fecha no cierra con el calendario, un `brief` es ambiguo), **pará y avisá** en vez de improvisar.
-- No corras `--stamp`, no hagas commit ni push.
+- No hagas commit ni push.
 
 ## Qué reportar al terminar
 
