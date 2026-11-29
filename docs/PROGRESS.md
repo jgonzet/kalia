@@ -2,68 +2,33 @@
 
 ## Next
 
-Key path: an English demo in the README. Items 1–7 only; everything after enriches it and does not block it.
+Key path: an English demo in the README. Items 1–6 only; everything after enriches it and does not block it.
 
-1. #61 — Create an English sample company
-2. #62 — Make the retrieval rules understand English questions
-3. #63 — Answer in English: prompt and statuses (slim: compared by hand on the demo questions of #54, no English chat bank yet)
-4. #54 — Choose the demo questions (slim: local model only, no question after a new document)
-5. #64 — Make the English company the default and move the README to it
-6. #52 — Screenshots of the demo in the README (slim: local model, questions only; no form, no API)
-7. #53 — Tag v0
+1. #62 — Make the retrieval rules understand English questions
+2. #63 — Answer in English: prompt and statuses (slim: compared by hand on the demo questions of #54, no English chat bank yet)
+3. #54 — Choose the demo questions (slim: local model only, no question after a new document)
+4. #64 — Make the English company the default and move the README to it
+5. #52 — Screenshots of the demo in the README (slim: local model, questions only; no form, no API)
+6. #53 — Tag v0
 
 Enrichment, in this order:
 
-8. #55 — Bind the published port to localhost only
-9. #60 — Make the chat page understandable to a first-time visitor (retake the screenshots of #52 after it)
-10. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
-11. #43 — Try the real backends with an API key
-12. #49 — Connecting an LLM provider as a one-line change
-13. #50 — Show in the page whether the LLM is configured and reachable
-14. #56 — Make the app's log messages visible: LLM failures and startup
-15. #59 — Audit the first-run path for errors of every kind
-16. #47 — Test the documented setup on another machine and person
-17. #39 — Decide what comes after V0
+7. #55 — Bind the published port to localhost only
+8. #60 — Make the chat page understandable to a first-time visitor (retake the screenshots of #52 after it)
+9. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
+10. #43 — Try the real backends with an API key
+11. #49 — Connecting an LLM provider as a one-line change
+12. #50 — Show in the page whether the LLM is configured and reachable
+13. #56 — Make the app's log messages visible: LLM failures and startup
+14. #59 — Audit the first-run path for errors of every kind
+15. #47 — Test the documented setup on another machine and person
+16. #39 — Decide what comes after V0
 
-Synced at: 929fc32
+Synced at: 432b66b
 
 This file is filled in with each /close-feature.
 
 Older entries are in [PROGRESS_ARCHIVE.md](PROGRESS_ARCHIVE.md); both files are ordered by date.
-
-## 2026-10-20 — Chat bank: measuring what the LLM does with a list that is already chosen
-
-**Purpose:** work on #16. The chat was measured with the five acceptance questions through the real retriever, counting words, so a wrong answer could not be traced to a stage and a changed person or date went unseen. Now the LLM is measured alone, on a bank of its own, with a judge that checks people and dates.
-
-**Input:** `data/<company>/chat_bank.jsonl` (generated, 64 questions for `lamanija`), the `expected` files, the answering prompt and a real LLM (`LLM_MODEL`, `--model`).
-
-**Output:** `answer_from_commitments` (`app/answering/llm_answerer.py`); `scripts/chat_bank.py` and `scripts/chat_bank_lamanija.py` (the bank and its conditions); `scripts/chat_judge.py` (the judge) and `scripts/check_chat_judge.py` (checks it); `scripts/evaluate_chat.py` rewritten; `app/prompts/answer_question.history.md`; a warning in `check_dataset.py`; a new CI step. First baseline, `qwen2.5:14b` with the prompt as it stands, four runs: 365, 370, 383 and 384 of 564 needed commitments said (about 66%), 34 to 38 noise commitments said, 5 to 7 lines with a wrong person or direction, at most one wrong date; the three degradation checks pass.
-
-**Logic:**
-1. A question of the bank is a condition over one commitment (`rule`) and some kinds of noise, each also a condition. `chat_bank.py` applies them to the `expected` files and writes the ids of `needed` and `noise`; the noise is a fixed pick, evenly spaced, of at most 8. It reuses the conditions, the context and the questions of the retrieval bank (`retrieval_bank.py`), so a rule lives in one place. `check_dataset.py` recomputes the file and fails if a published list changed. See "The chat bank reuses the engine and the questions of the retrieval bank, and adds the noise".
-2. `evaluate_chat.py` builds the commitments from the `expected` files, gives each question's list to `answer_from_commitments` (the code the chat runs after it retrieves: prompt, context check, failure handling) and judges the answer. See "The chat is measured by handing it a list, not by running the retriever".
-3. `chat_judge.py` splits the answer into lines, matches each commitment given with the line that shares at least half of its four-letter words (people and date break ties), and then checks the two people, the direction when the line has an arrow, and the due date. A line that names a person and has an arrow or a date but matches nothing is `invented`. See "The answers to the chat are judged with rules, not with a second LLM".
-4. Three checks run apart from the bank: the LLM raises, comes back empty, or the prompt does not fit; the chat must return `degraded` with the fixed text and the commitments. If every answer is degraded, the script says the LLM did not answer, exits 1 and logs nothing.
-5. Each run is logged with the stage `chat_bank`, apart from the old `chat` runs, whose metrics are not comparable. The reason behind each measured change of the prompt goes in the history file next to it (`app/prompts/answer_question.history.md`).
-
-**Important assumptions:**
-- Every list of the chat bank is that of the whole dataset, the held-out document included, and no question is run twice (`@before` and `@after`): 25 of the 64 questions would have run twice (101 runs instead of 64) and the LLM is handed a list either way. Whether an answer reflects a document ingested later depends on ingestion and retrieval, so it is for question 5 of the acceptance questions and #21. My choice, not discussed beforehand.
-- The history of the answering prompt is a file next to it, with one row per measured change (date, commit, prompt hash, what changed and why, result), and the README points to it. A `--note` on each run was left out because `runs/` is not in git, and the README because its paragraph grew with every test and mixed history with instructions.
-- The judge is a heuristic written for the answers seen so far. `invented` is an upper bound: of nine lines read, at least three were not inventions. A paraphrase with fewer than half of the words is counted as left out and as invented. The limits are in `docs/DATASET.md` ("What the bank does not cover" and "What the judge needs from the dataset"); #33 is about the count of invented.
-- 64 questions: 44 from the retrieval bank (those the LLM can decide from its prompt) and 20 new. Questions that need the org chart, roles or areas are out, except "¿Qué compromisos tengo con mi jefe?", which has no noise and only measures that nothing is left out.
-- The noise is up to 8 commitments split evenly between its kinds (`DEFAULT_NOISE_SIZE`); the volume questions use 0, 25 and all. For "este mes" the noise is only overdue commitments from earlier months, because "este mes" means from today to the end of the month (`docs/DATASET.md`).
-- The numbers move between runs of the same prompt: 19 of 564 in four runs, most of it in a few long lists; 29 of the 64 questions gave the same count in three runs. The first run used the judge before the fix for two people who share a surname, and the noise of "este mes" was changed after the four runs.
-- `check_chat_judge.py` uses a company made up inside the script, so it depends on no dataset and runs in the CI; `tests/test_chat_judge.py` covers the parts of the judge.
-- The judge does not import `app/`, so what it measures does not depend on the code under test.
-- `check_dataset.py` warns when the `what` of a commitment has fewer than 3 words of four letters or more. No commitment of `lamanija` does.
-- The acceptance questions are no longer run by `evaluate_chat.py`; they belong to the end-to-end evaluation (#21). Question 5 (the answer after a new document) is measured nowhere today.
-- A local run of the whole bank takes about 7.5 minutes on `qwen2.5:14b`. Its cost on an API is #31.
-
-**Location:** `app/answering/llm_answerer.py`, `scripts/chat_bank.py`, `scripts/chat_bank_lamanija.py`, `scripts/chat_judge.py`, `scripts/check_chat_judge.py`, `scripts/evaluate_chat.py`, `scripts/check_dataset.py`, `data/lamanija/chat_bank.jsonl`, `app/prompts/answer_question.history.md`, `.github/workflows/ci.yml`, `README.md`, `docs/DATASET.md`. Commits `ecf2cbd`, `cd45fac`, `71a623a`, `7f17efd`.
-
-**Tests:** 220 tests pass (173 before): `tests/test_chat_judge.py` (parts of the judge), `tests/test_chat_bank.py` (noise, records, comparison with the published file), `tests/test_answering.py` (`answer_from_commitments`), `tests/test_evaluate_chat.py` rewritten. `check_chat_judge.py` sees its 19 cases and the CI runs it; the code was broken on purpose to check that the tests and the cases notice. By hand: four runs against `qwen2.5:14b` and nine answers read against the judge's verdict, which found the fix for the shared surname.
-
-**Issues:** closed #16. Opened while working on it, apart from this unit: #31 (tokens sent by the evaluations), #32 (reorganize `scripts/`) and #33 (the count of invented commitments).
 
 ## 2026-10-21 — The sample company loads itself when the container starts
 
@@ -150,33 +115,6 @@ Older entries are in [PROGRESS_ARCHIVE.md](PROGRESS_ARCHIVE.md); both files are 
 **Issues:** closed #38 (its check with a real key moved to #43). Opened while working on it: #41 (let the Docker container keep the stored commitments between runs), #42 (measure and show what the app spends on LLM calls), #43 (try the backends with a real API key) and #44 (unit tests for the configuration per task, the Claude client and the latency script).
 
 — Resolved 2026-10-21: the rules of `app/config.py`, `AnthropicLLM` and `measure_latency.py` now have unit tests (#44).
-
-## 2026-10-21 — Unit tests for the LLM settings per task, the Claude client and the latency script
-
-**Purpose:** keep from breaking, without anything failing, three pieces added with #38 that had only been tried by hand with scripts that were not kept (#44). The rule that a task with a variable of its own inherits nothing is the one that protects a key from reaching another provider.
-
-**Input:** none; the tests run without a real key, Ollama, a GPU or the network.
-
-**Output:** 37 tests in three files, no change in `app/` or `scripts/`: `tests/test_llm_settings.py` (17), `tests/test_llm_clients.py` (5) and `tests/test_measure_latency.py` (10).
-
-**Logic:**
-1. `test_llm_settings.py` clears every LLM variable from the environment and checks `Settings.from_env` and `llm_for`: the defaults of Ollama, the task that inherits nothing from the default, one table of incomplete configurations (each must name the variable to set), the invalid numbers, the misspelled variable names and the settings of `anthropic` without an address and with the key out of the `repr`.
-2. `test_llm_clients.py` starts an HTTP server in a thread that imitates `POST /v1/messages` and points the SDK at it with `ANTHROPIC_BASE_URL`. It checks a normal answer (and the request sent), one table of answers that must become `LLMError` (cut at `max_tokens`, declined, empty, 401, 429, 500, none showing the key), and that `timeout_seconds` reaches the three clients.
-3. `test_measure_latency.py` imports the script and uses an LLM that reports tokens like Ollama does, with `nvidia-smi` and the machine description replaced. It checks the percentile, the fingerprint of the questions, where the questions come from, the timer around the LLM, `measure` (also with a failing LLM) and the report, which it reads for the numbers it must show.
-
-**Important assumptions:**
-- The fake server sends `x-should-retry: false`, so the SDK does not retry a 429 or a 500 after a pause. The suite takes about 10 s in all.
-- The SDK installed here (2.1.0) sends the key as `Authorization: Bearer`, not `x-api-key`; the test checks that header and would need a change if the SDK changes it.
-- The timeout test reads private attributes (`OllamaLLM._timeout_seconds`, `_client.timeout` of the other two): there is no public way to read it.
-- First there were 57 tests; cases that checked the same thing were joined in tables to reach 37. The unreachable server and "the report lists only the slowest five" were left out.
-- `main` of the latency script is tested with `--ask`, so it does not depend on the chat bank of a company; the bank questions are checked in `read_questions` with `data/lamanija`.
-- Not covered: the real `nvidia-smi` reading and `machine_description`.
-
-**Location:** `tests/test_llm_settings.py`, `tests/test_llm_clients.py`, `tests/test_measure_latency.py`. Commits `5998494`, `5b3c862`, `54a58d9`.
-
-**Tests:** 271 tests pass (234 before). The code was broken on purpose in four places and at least one test failed each time: the check of "no variable set" in `_read_llm`, the timeout that `build_llm` hands to `AnthropicLLM`, the check of a refusal in `AnthropicLLM.complete` and the rank of `percentile`.
-
-**Issues:** closed #44.
 
 ## 2026-10-22 — First manual run of the chat in a browser with the real extractor
 
@@ -285,7 +223,7 @@ Older entries are in [PROGRESS_ARCHIVE.md](PROGRESS_ARCHIVE.md); both files are 
 - Commitment ids come from the order of the valid items, so `lamanija-0001-c2` can be a different commitment than the `expected` file's `c2` when the extractor missed one. Nothing in the app depends on that: evaluations pair by people and due date.
 - `model` is free text (`Claude (manual flow)`) and is what the page shows; the model part of the id (`claudemanual`) is separate and written by hand when the file is made.
 - The `expected` files stay in the dataset: the evaluation scripts, the banks and `check_dataset.py` read them.
-- The inner format has no hash of the documents' text: the `expected` files already have it (see the decision on the format).
+- The inner format has no hash of the documents' text: the `expected` files already have it (see the decision on the format). — Resolved 2026-11-29: the `expected` files no longer carry a hash either (see "No text hash in the dataset: git is the record of edited texts").
 - Not touched: `responses/`, `kalia.db` and `runs/` stay git-ignored and on the developer's machine; ordering `runs/` and its names is not part of this work.
 
 **Location:** `app/extraction/saved.py`, `app/ingestion/sample.py`, `app/config.py`, `app/main.py`, `app/static/chat.html`, `scripts/operate/save_extraction.py`, `data/lamanija/extracted/`, `Dockerfile`, `.env.example`, `README.md`, `docs/DATASET.md`. Commits `5af8d0e`, `c37f07b`, `4a3e029`.
@@ -293,3 +231,42 @@ Older entries are in [PROGRESS_ARCHIVE.md](PROGRESS_ARCHIVE.md); both files are 
 **Tests:** 295 tests pass. `tests/test_saved_extraction.py` is new (11 tests: names to ids, an unknown name, a document that is not in the file, the shipped file without problems, no file, the newest of several, header errors, a broken file); the two tests of the removed reader were replaced by these, and `tests/test_sample.py` now checks the `saved` source and the `/sample` fields. The Docker smoke test passed after the change to the loader; it was not run again after the last edit, which only changed how the file is picked. The GitHub CI was not run (it needs a push).
 
 **Issues:** closed #58. Opened #67 (a settings panel in the chat page for the LLM and extraction options, after V0).
+
+## 2026-11-29 — Globex Games, the English sample company
+
+**Purpose:** work on #61. The demo is for an English-speaking audience, and the only sample company, `lamanija`, is in Spanish: an English answer quoting Spanish commitments mixes both languages. Along the way the dataset lost its text hash and `docs/DATASET.md` was split and completed.
+
+**Input:** `data/lamanija/` (story, catalog, 25 `expected` files and documents, acceptance questions); the extraction request files of the manual flow.
+
+**Output:**
+- `data/globex/`: Globex Games, with `company.json`, catalog, `ORGCHART.md`, `story.md`, 25 `expected` files and documents (`globex-0025` held out), `questions.jsonl` (Q1 to Q5) and `extracted/20261129-claudesubagent.json` (24 documents, 73 commitments).
+- `language` in every `company.json` (`lamanija`: `es`, `globex`: `en`), required by `check_dataset.py`.
+- `check_dataset.py` without `--stamp` and without `text_sha256` in any `expected` file.
+- `docs/QUESTION_BANKS.md`, the two question banks moved out of `docs/DATASET.md` and condensed. `docs/DATASET.md` went from about 5,200 words to 1,100, with an "Adding a company" section and the gaps a test found filled in.
+- `check_dataset.py` also checks the catalog fields, id prefixes, the user and held-out documents, the user as a participant, and the acceptance questions.
+- `data/generation/` writes in the company's `language` (English email headers included), and its session prompt no longer names `lamanija`.
+
+**Logic:**
+1. Globex is `lamanija` translated (see "The English demo uses a second company, translated from `lamanija`"). Ids keep their numbers under the `globex-` prefix; who promises what to whom and every due date are unchanged. Only the texts, names and the CEO's tone changed: Hank Scorpio is the CEO, Frank Grimes the user, Lenny Leonard his boss, and the projects are El Barto, Canyonero, Itchy & Scratchy Land and Whacking Day.
+2. The `expected` files were built by a script from `lamanija`'s with the text fields translated, then each document was written from its Spanish original and its `expected` file. Every `due_text` appears in its text.
+3. An audit recomputed the answers of the 11 acceptance questions from the `expected` files with the rules of the term table (all match), checked that each named weekday and date agrees with `due`, that every mention points to an earlier commitment that the text names, that every speaker and email address is a participant, and that the app loads the company.
+4. The saved extraction was made by a Claude Sonnet 5.5 subagent given only the three request files of the manual flow, framed as a fair benchmark: it was asked not to read the answer keys. It matched 71 of 73 expected commitments with 2 extra; `lamanija`'s manual Claude extraction matched 70 of 73.
+5. `language` tells each company's data language (see "Each company states the language of its data in `company.json`"). The hash is gone (see "No text hash in the dataset: git is the record of edited texts"); the rule it enforced stays in `CLAUDE.md`.
+6. To test `docs/DATASET.md`, a subagent created a small company from the docs alone, without looking at the existing ones. It passed the check, and the 12 points where it had to guess or read code became additions to the doc, except two: the generator rules only asked for Spanish, and several rules of the doc were not checked; both were fixed too.
+
+**Important assumptions:**
+- The subagent's isolation from the answer keys is by instruction only: it ran inside the repo and confirmed it read nothing else; real errors in its answers agree with that, but it cannot be verified.
+- The description of Globex keeps "Argentine", on purpose (the owner's style).
+- "Profesor Frink" became "Professor Frink". The `what` of a commitment has no pronouns ("send the list", not "send him the list"), so nobody's gender has to be assumed; who receives it is in `to_whom`.
+- Two `what` were lengthened to keep three words of four letters or more for the chat judge (`globex-0015-c4`, `globex-0018-c2`), and `globex-0020-c2`'s `due_text` is the first person the text uses ("as soon as I set it up").
+- Question ids are in English (`q1-lenny`, `q2-week`, `q3-scorpio`, `q4-boss`, `q5-boss`, `q5-week`); `lamanija`'s stay in Spanish.
+- Scorpio's lines were rewritten to fit the character (generous, enthusiastic, "Want some cream?"), so `story.md` now says he is generous but wants a budget ceiling on the prototype; no commitment changed.
+- `globex-0003` does not name its project in the text, as its Spanish original.
+- The question banks are not translated (#62 and #68), so `evaluate_retrieval.py globex` has only the acceptance questions: it loses nothing but brings extra commitments to 10 of 13 questions, since the rules only understand Spanish phrases (#62).
+- Not touched: the README and the Dockerfile still present `lamanija` as the sample (#64).
+
+**Location:** `data/globex/`, `data/lamanija/company.json`, `data/lamanija/expected/`, `scripts/dataset/check_dataset.py`, `docs/DATASET.md`, `docs/QUESTION_BANKS.md`, `docs/SPEC.md`, `README.md`, `CLAUDE.md`, `data/generation/`, docstrings of the bank scripts and the chat judge. Commits `2945b23`, `001ba66`, `ad3c637`, `09b13e1`, `2cc4eec`, `1a330af`, `1f6c87b`, `432b66b`.
+
+**Tests:** 295 tests pass; no test was added or changed (none depended on the hash). `check_dataset.py` has no unit tests: each new check was confirmed to fire by breaking a copy of `globex` one rule at a time (11 cases), in a throwaway script. `check_dataset.py` passes for both companies. The app loads `globex` with the default `COMMITMENTS_SOURCE=saved` (73 commitments, reference date 2026-10-12). The GitHub CI was not run (it needs a push).
+
+**Issues:** closed #61.

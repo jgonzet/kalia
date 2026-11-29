@@ -4,6 +4,18 @@ Real choices between alternatives, newest at the top. This file is also filled i
 
 Superseded decisions are in [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md); this file keeps the ones still in force.
 
+## The English demo uses a second company, translated from `lamanija`
+Date: 2026-11-29
+Chose: `data/globex/` (Globex Games) is `lamanija` translated: the same commitments, dates and document numbering under its own prefix, English texts and new Simpsons-themed names. `lamanija` stays as the Spanish sample; `SAMPLE_COMPANY` picks one.
+Rejected: generating new documents (more work, and the two companies would no longer be comparable commitment by commitment); translating `lamanija` in place (the Spanish sample would be lost).
+Source: issue #61, commit ad3c637.
+
+## Each company states the language of its data in `company.json`
+Date: 2026-11-29
+Chose: `language` (`es`, `en`) is a required field of `company.json`, checked by `check_dataset.py`; the retrieval rules (#62) and the answering prompt (#63) read it.
+Rejected: choosing the language per session or in the page (#65); detecting it in each question (the company and its prompt could disagree).
+Source: issue #61, commit 001ba66.
+
 ## No text hash in the dataset: git is the record of edited texts
 Date: 2026-11-29
 Chose: the `expected` files no longer carry `text_sha256`, and `check_dataset.py` loses `--stamp` and the check that failed when a text changed after being accepted. A reviewed text is simply committed.
