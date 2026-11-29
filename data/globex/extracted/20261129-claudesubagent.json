@@ -1,0 +1,565 @@
+{
+  "id": "20261129-claudesubagent",
+  "company": "globex",
+  "model": "Claude Sonnet 5.5 (subagent)",
+  "date": "2026-11-29",
+  "documents": {
+    "globex-0001": [
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Lenny Leonard",
+        "what": "Look into reshuffling the QA shifts for the demo and report how it ends up",
+        "due": null,
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Milhouse Van Houten",
+        "to_whom": "Frank Grimes",
+        "what": "Send the cleaned-up list of open bugs",
+        "due": "2026-09-16",
+        "project": "Canyonero"
+      },
+      {
+        "who": "Patty Bouvier",
+        "to_whom": "Frank Grimes",
+        "what": "Send a summary of the store reviews",
+        "due": "2026-09-18",
+        "project": "Canyonero"
+      },
+      {
+        "who": "Lenny Leonard",
+        "to_whom": "Frank Grimes",
+        "what": "Talk to Scorpio to confirm the budget for taking part in the games festival and report back",
+        "due": null,
+        "project": "Whacking Day"
+      }
+    ],
+    "globex-0002": [
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Lenny Leonard",
+        "what": "Send the milestone plan of the demo with delivery dates per area",
+        "due": "2026-09-18",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Lenny Leonard",
+        "to_whom": "Frank Grimes",
+        "what": "Get Scorpio's approval for the milestone plan",
+        "due": "2026-09-21",
+        "project": "Whacking Day"
+      }
+    ],
+    "globex-0003": [
+      {
+        "who": "Edna Krabappel",
+        "to_whom": "Frank Grimes",
+        "what": "Put together a test build with the four towers",
+        "due": "2026-09-18",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Edna Krabappel",
+        "what": "Send the list of pending gameplay items of the demo",
+        "due": "2026-09-16",
+        "project": "Whacking Day"
+      }
+    ],
+    "globex-0004": [
+      {
+        "who": "Seymour Skinner",
+        "to_whom": "Frank Grimes",
+        "what": "Send the effort estimate of the co-op netcode",
+        "due": "2026-10-06",
+        "project": "El Barto"
+      },
+      {
+        "who": "Professor Frink",
+        "to_whom": "Frank Grimes",
+        "what": "Prepare a summary of where the sync between players stands",
+        "due": "2026-09-24",
+        "project": "El Barto"
+      },
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Seymour Skinner",
+        "what": "Organize the internal alpha test with two players",
+        "due": "2026-09-18",
+        "project": "El Barto"
+      }
+    ],
+    "globex-0005": [
+      {
+        "who": "Milhouse Van Houten",
+        "to_whom": "Frank Grimes",
+        "what": "Put together and hand over the test plan of the demo",
+        "due": "2026-09-25",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Milhouse Van Houten",
+        "what": "Pass Edna's build as soon as it is available",
+        "due": null,
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Milhouse Van Houten",
+        "to_whom": "Frank Grimes",
+        "what": "Send a first list of bugs from the test build",
+        "due": "2026-09-21",
+        "project": "Whacking Day"
+      }
+    ],
+    "globex-0006": [
+      {
+        "who": "Helen Lovejoy",
+        "to_whom": "Marge Simpson",
+        "what": "Deliver the concept of the three main enemies of the demo",
+        "due": "2026-10-02",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Selma Bouvier",
+        "to_whom": "Frank Grimes",
+        "what": "Redo the walk cycle of the basic enemy with the new design",
+        "due": "2026-10-19",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Edna Krabappel",
+        "to_whom": "Selma Bouvier",
+        "what": "Send the collision sizes of the enemies",
+        "due": "2026-09-23",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Marge Simpson",
+        "what": "Confirm when the demo enemies are frozen once the milestone plan is approved",
+        "due": null,
+        "project": "Whacking Day"
+      }
+    ],
+    "globex-0007": [
+      {
+        "who": "Patty Bouvier",
+        "to_whom": "Frank Grimes",
+        "what": "Gather the user complaints with screenshots and pass them on",
+        "due": "2026-09-24",
+        "project": "Canyonero"
+      },
+      {
+        "who": "Patty Bouvier",
+        "to_whom": "Lenny Leonard",
+        "what": "Send the draft of the notice to the affected users",
+        "due": "2026-09-23",
+        "project": "Canyonero"
+      },
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Patty Bouvier",
+        "what": "Confirm with backend the estimated date of the fix",
+        "due": "2026-09-23",
+        "project": "Canyonero"
+      },
+      {
+        "who": "Lenny Leonard",
+        "to_whom": "Patty Bouvier",
+        "what": "Decide whether users are compensated with in-game coins",
+        "due": null,
+        "project": "Canyonero"
+      }
+    ],
+    "globex-0008": [
+      {
+        "who": "Professor Frink",
+        "to_whom": "Frank Grimes",
+        "what": "Deploy the payments hotfix",
+        "due": "2026-09-30",
+        "project": "Canyonero"
+      },
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Professor Frink",
+        "what": "Pass the screenshots of the affected users",
+        "due": "2026-09-25",
+        "project": "Canyonero"
+      }
+    ],
+    "globex-0009": [
+      {
+        "who": "Professor Frink",
+        "to_whom": "Seymour Skinner",
+        "what": "Put together the reconnection proposal with a grace period",
+        "due": "2026-10-15",
+        "project": "El Barto"
+      },
+      {
+        "who": "Edna Krabappel",
+        "to_whom": "Professor Frink",
+        "what": "Expose the movement events so they can be synced",
+        "due": "2026-10-13",
+        "project": "El Barto"
+      },
+      {
+        "who": "Manjula Nahasapeemapetilon",
+        "to_whom": "Seymour Skinner",
+        "what": "Build a tool that simulates packet loss",
+        "due": "2026-10-20",
+        "project": "El Barto"
+      },
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Seymour Skinner",
+        "what": "Arrange QA hours with Milhouse to test the netcode",
+        "due": null,
+        "project": "El Barto"
+      }
+    ],
+    "globex-0010": [],
+    "globex-0011": [
+      {
+        "who": "Helen Lovejoy",
+        "to_whom": "Frank Grimes",
+        "what": "Send three different concepts of the park",
+        "due": "2026-09-30",
+        "project": "Itchy & Scratchy Land"
+      }
+    ],
+    "globex-0012": [
+      {
+        "who": "Seymour Skinner",
+        "to_whom": "Hank Scorpio",
+        "what": "Send the cost of a freelance network programmer",
+        "due": "2026-10-14",
+        "project": "El Barto"
+      },
+      {
+        "who": "Hank Scorpio",
+        "to_whom": "Seymour Skinner",
+        "what": "Decide whether to hire a freelance network programmer",
+        "due": "2026-10-16",
+        "project": "El Barto"
+      },
+      {
+        "who": "Marge Simpson",
+        "to_whom": "Frank Grimes",
+        "what": "Deliver the list of assets still missing for the demo",
+        "due": "2026-10-05",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Lenny Leonard",
+        "what": "Put together and send the October schedule with the four projects",
+        "due": "2026-10-02",
+        "project": null
+      },
+      {
+        "who": "Lenny Leonard",
+        "to_whom": "Frank Grimes",
+        "what": "Bring in a temporary tester for the demo",
+        "due": "2026-10-15",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Marge Simpson",
+        "what": "Coordinate the animation schedule of the season update with Selma",
+        "due": null,
+        "project": "Canyonero"
+      },
+      {
+        "who": "Marge Simpson",
+        "to_whom": "Hank Scorpio",
+        "what": "Review the art style two weeks before the prototype review",
+        "due": null,
+        "project": "Itchy & Scratchy Land"
+      }
+    ],
+    "globex-0013": [],
+    "globex-0014": [
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Lenny Leonard",
+        "what": "Send the budget estimate for the prototype review",
+        "due": "2026-10-09",
+        "project": "Itchy & Scratchy Land"
+      },
+      {
+        "who": "Lenny Leonard",
+        "to_whom": "Frank Grimes",
+        "what": "Review the budget estimate and send back comments",
+        "due": "2026-10-13",
+        "project": "Itchy & Scratchy Land"
+      }
+    ],
+    "globex-0015": [
+      {
+        "who": "Manjula Nahasapeemapetilon",
+        "to_whom": "Frank Grimes",
+        "what": "Show a first version of the park editor",
+        "due": "2026-10-23",
+        "project": "Itchy & Scratchy Land"
+      },
+      {
+        "who": "Edna Krabappel",
+        "to_whom": "Manjula Nahasapeemapetilon",
+        "what": "Send the list of ride placement features",
+        "due": "2026-10-07",
+        "project": "Itchy & Scratchy Land"
+      },
+      {
+        "who": "Helen Lovejoy",
+        "to_whom": "Hank Scorpio",
+        "what": "Send the three final concepts of the park",
+        "due": "2026-10-30",
+        "project": "Itchy & Scratchy Land"
+      },
+      {
+        "who": "Hank Scorpio",
+        "to_whom": "Lenny Leonard",
+        "what": "Define the budget ceiling of the prototype",
+        "due": "2026-10-16",
+        "project": "Itchy & Scratchy Land"
+      },
+      {
+        "who": "Lenny Leonard",
+        "to_whom": "Hank Scorpio",
+        "what": "Assemble the team that will review the prototype",
+        "due": null,
+        "project": "Itchy & Scratchy Land"
+      }
+    ],
+    "globex-0016": [
+      {
+        "who": "Marge Simpson",
+        "to_whom": "Frank Grimes",
+        "what": "Approve the new motorbike sketches",
+        "due": "2026-10-13",
+        "project": "Canyonero"
+      },
+      {
+        "who": "Selma Bouvier",
+        "to_whom": "Frank Grimes",
+        "what": "Deliver the animation of the update's new motorbike",
+        "due": "2026-10-30",
+        "project": "Canyonero"
+      }
+    ],
+    "globex-0017": [
+      {
+        "who": "Patty Bouvier",
+        "to_whom": "Frank Grimes",
+        "what": "Send the post calendar of the season announcement",
+        "due": "2026-10-16",
+        "project": "Canyonero"
+      }
+    ],
+    "globex-0018": [
+      {
+        "who": "Milhouse Van Houten",
+        "to_whom": "Edna Krabappel",
+        "what": "Send the prioritized critical bugs",
+        "due": "2026-10-07",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Edna Krabappel",
+        "to_whom": "Milhouse Van Houten",
+        "what": "Fix the crashes in the build",
+        "due": "2026-10-16",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Selma Bouvier",
+        "to_whom": "Frank Grimes",
+        "what": "Correct the enemy animations that cut off",
+        "due": "2026-10-13",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Milhouse Van Houten",
+        "what": "Set up a playtest session with outside people",
+        "due": null,
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Milhouse Van Houten",
+        "to_whom": "Frank Grimes",
+        "what": "Send the QA report of the demo",
+        "due": "2026-10-27",
+        "project": "Whacking Day"
+      }
+    ],
+    "globex-0019": [
+      {
+        "who": "Seymour Skinner",
+        "to_whom": "Frank Grimes",
+        "what": "Put together the technical design of the netcode with reconnection",
+        "due": "2026-10-28",
+        "project": "El Barto"
+      },
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Lenny Leonard",
+        "what": "Send a summary of the estimate's impact on the schedule",
+        "due": "2026-10-20",
+        "project": "El Barto"
+      }
+    ],
+    "globex-0020": [
+      {
+        "who": "Manjula Nahasapeemapetilon",
+        "to_whom": "Professor Frink",
+        "what": "Add an automatic packaging step to the build pipeline",
+        "due": "2026-10-21",
+        "project": null
+      },
+      {
+        "who": "Professor Frink",
+        "to_whom": "Manjula Nahasapeemapetilon",
+        "what": "Give access to the build server once it is set up",
+        "due": null,
+        "project": null
+      },
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Manjula Nahasapeemapetilon",
+        "what": "Put together the list of which builds QA needs each week",
+        "due": "2026-10-12",
+        "project": null
+      }
+    ],
+    "globex-0021": [
+      {
+        "who": "Lenny Leonard",
+        "to_whom": "Frank Grimes",
+        "what": "Send the festival's technical requirements for the demo",
+        "due": "2026-10-20",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Lenny Leonard",
+        "what": "Deliver the contingency plan of the demo",
+        "due": "2026-10-22",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Lenny Leonard",
+        "what": "Send a summary of the assets still missing for the demo",
+        "due": null,
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Lenny Leonard",
+        "to_whom": "Frank Grimes",
+        "what": "Talk to Marge about bringing a temporary animator onto the project",
+        "due": null,
+        "project": "Whacking Day"
+      }
+    ],
+    "globex-0022": [
+      {
+        "who": "Helen Lovejoy",
+        "to_whom": "Frank Grimes",
+        "what": "Deliver the second batch of enemy concepts for the demo",
+        "due": "2026-10-22",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Helen Lovejoy",
+        "to_whom": "Frank Grimes",
+        "what": "Send the enemy sketches",
+        "due": "2026-11-05",
+        "project": "El Barto"
+      },
+      {
+        "who": "Marge Simpson",
+        "to_whom": "Helen Lovejoy",
+        "what": "Give feedback on the concepts two days after receiving them",
+        "due": null,
+        "project": null
+      }
+    ],
+    "globex-0023": [
+      {
+        "who": "Patty Bouvier",
+        "to_whom": "Frank Grimes",
+        "what": "Publish the teaser of the season update",
+        "due": "2026-11-06",
+        "project": "Canyonero"
+      },
+      {
+        "who": "Hank Scorpio",
+        "to_whom": "Patty Bouvier",
+        "what": "Approve the budget of the season ad campaign",
+        "due": "2026-10-13",
+        "project": "Canyonero"
+      },
+      {
+        "who": "Milhouse Van Houten",
+        "to_whom": "Lenny Leonard",
+        "what": "Finish the regression plan of the update",
+        "due": "2026-10-16",
+        "project": "Canyonero"
+      },
+      {
+        "who": "Selma Bouvier",
+        "to_whom": "Frank Grimes",
+        "what": "Deliver the boss animations for the demo",
+        "due": "2026-10-26",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Professor Frink",
+        "to_whom": "Frank Grimes",
+        "what": "Have the servers ready for the update peak",
+        "due": "2026-11-16",
+        "project": "Canyonero"
+      },
+      {
+        "who": "Seymour Skinner",
+        "to_whom": "Hank Scorpio",
+        "what": "Make sure the demo runs at 60 fps on the festival PC a week before delivery",
+        "due": null,
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Edna Krabappel",
+        "to_whom": "Frank Grimes",
+        "what": "Polish the tower controls of the demo",
+        "due": "2026-10-23",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Hank Scorpio",
+        "what": "Send the status of the demo every Friday",
+        "due": null,
+        "project": "Whacking Day"
+      }
+    ],
+    "globex-0024": [
+      {
+        "who": "Frank Grimes",
+        "to_whom": "Lenny Leonard",
+        "what": "Send the status report for the festival",
+        "due": "2026-10-14",
+        "project": "Whacking Day"
+      },
+      {
+        "who": "Lenny Leonard",
+        "to_whom": "Frank Grimes",
+        "what": "Let Scorpio know that the report goes out on Wednesday",
+        "due": "2026-10-09",
+        "project": "Whacking Day"
+      }
+    ]
+  }
+}
