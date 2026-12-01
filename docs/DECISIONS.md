@@ -4,6 +4,18 @@ Real choices between alternatives, newest at the top. This file is also filled i
 
 Superseded decisions are in [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md); this file keeps the ones still in force.
 
+## The language of the app is the `APP_LANGUAGE` setting
+Date: 2026-12-01
+Chose: `APP_LANGUAGE` (`es` or `en`, default `es`) is read once into `Settings.language` and handed to the retrievers: one language at a time, picked before the app starts. The `language` of `company.json` stays as a fact about the company that the dataset check still requires.
+Rejected: the language coming from the loaded company (the person picks the language first and the company within it, and the page cannot choose a language that way later, #65); a variable called `LANGUAGE` (many systems set it for gettext and the environment wins over `.env`).
+Source: issue #62, commit 91c92fd.
+
+## The retrieval rules read the phrases of one language, the configured one
+Date: 2026-12-01
+Chose: the phrases the rules understand are one table per language (`SPANISH`, `ENGLISH` in `app/answering/retrieval.py`) and a question is read only with the table of `Settings.language`. A new language is a new table, a retrieval bank and a company.
+Rejected: reading the phrases of both languages at once (a word with another meaning in the other language could narrow a result wrongly); detecting the language of each question (a detector that can fail, and the answering prompt is in one language anyway).
+Source: issue #62, commit 1ae2cfa.
+
 ## The English demo uses a second company, translated from `lamanija`
 Date: 2026-11-29
 Chose: `data/globex/` (Globex Games) is `lamanija` translated: the same commitments, dates and document numbering under its own prefix, English texts and new Simpsons-themed names. `lamanija` stays as the Spanish sample; `SAMPLE_COMPANY` picks one.
@@ -17,6 +29,7 @@ Chose: `language` (`es`, `en`) is a required field of `company.json`, checked by
 Rejected: choosing the language per session or in the page (#65); detecting it in each question (the company and its prompt could disagree).
 Source: issue #61, commit 001ba66.
 Refined 2026-11-29: the document generator (`data/generation/`) reads it as well.
+Superseded in part 2026-12-01: the app no longer reads it; the language of the app is the `APP_LANGUAGE` setting ("The language of the app is the `APP_LANGUAGE` setting"). The field and its check stay.
 
 ## No text hash in the dataset: git is the record of edited texts
 Date: 2026-11-29

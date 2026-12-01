@@ -2,30 +2,29 @@
 
 ## Next
 
-Key path: an English demo in the README. Items 1–7 only; everything after enriches it and does not block it.
+Key path: an English demo in the README. Items 1–6 only; everything after enriches it and does not block it.
 
-1. #62 — Make the retrieval rules understand English questions
-2. #63 — Answer in English: prompt and statuses (slim: compared by hand on the demo questions of #54, no English chat bank yet)
-3. #54 — Choose the demo questions (slim: local model only, no question after a new document)
-4. #64 — Make the English company the default and move the README to it
-5. #52 — Screenshots of the demo in the README (slim: local model, questions only; no form, no API)
-6. #69 — Audit the whole codebase before tagging v0
-7. #53 — Tag v0
+1. #63 — Answer in English: prompt and statuses (slim: compared by hand on the demo questions of #54, no English chat bank yet)
+2. #54 — Choose the demo questions (slim: local model only, no question after a new document)
+3. #64 — Make the English company the default and move the README to it
+4. #52 — Screenshots of the demo in the README (slim: local model, questions only; no form, no API)
+5. #69 — Audit the whole codebase before tagging v0
+6. #53 — Tag v0
 
 Enrichment, in this order:
 
-8. #55 — Bind the published port to localhost only
-9. #60 — Make the chat page understandable to a first-time visitor (retake the screenshots of #52 after it)
-10. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
-11. #43 — Try the real backends with an API key
-12. #49 — Connecting an LLM provider as a one-line change
-13. #50 — Show in the page whether the LLM is configured and reachable
-14. #56 — Make the app's log messages visible: LLM failures and startup
-15. #59 — Audit the first-run path for errors of every kind
-16. #47 — Test the documented setup on another machine and person
-17. #39 — Decide what comes after V0
+7. #55 — Bind the published port to localhost only
+8. #60 — Make the chat page understandable to a first-time visitor (retake the screenshots of #52 after it)
+9. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
+10. #43 — Try the real backends with an API key
+11. #49 — Connecting an LLM provider as a one-line change
+12. #50 — Show in the page whether the LLM is configured and reachable
+13. #56 — Make the app's log messages visible: LLM failures and startup
+14. #59 — Audit the first-run path for errors of every kind
+15. #47 — Test the documented setup on another machine and person
+16. #39 — Decide what comes after V0
 
-Synced at: e504cb8
+Synced at: 60d91ac
 
 This file is filled in with each /close-feature.
 
@@ -263,7 +262,7 @@ Older entries are in [PROGRESS_ARCHIVE.md](PROGRESS_ARCHIVE.md); both files are 
 - Question ids are in English (`q1-lenny`, `q2-week`, `q3-scorpio`, `q4-boss`, `q5-boss`, `q5-week`); `lamanija`'s stay in Spanish.
 - Scorpio's lines were rewritten to fit the character (generous, enthusiastic, "Want some cream?"), so `story.md` now says he is generous but wants a budget ceiling on the prototype; no commitment changed.
 - `globex-0003` does not name its project in the text, as its Spanish original.
-- The question banks are not translated (#62 and #68), so `evaluate_retrieval.py globex` has only the acceptance questions: it loses nothing but brings extra commitments to 10 of 13 questions, since the rules only understand Spanish phrases (#62).
+- The question banks are not translated (#62 and #68), so `evaluate_retrieval.py globex` has only the acceptance questions: it loses nothing but brings extra commitments to 10 of 13 questions, since the rules only understand Spanish phrases (#62). — Resolved 2026-12-01: #62 added the English rules and the retrieval bank of `globex`; `evaluate_retrieval.py globex` is exact on its 13 acceptance questions. The chat bank is still missing (#68).
 - Not touched: the README and the Dockerfile still present `lamanija` as the sample (#64).
 
 **Location:** `data/globex/`, `data/lamanija/company.json`, `data/lamanija/expected/`, `scripts/dataset/check_dataset.py`, `docs/DATASET.md`, `docs/QUESTION_BANKS.md`, `docs/SPEC.md`, `README.md`, `CLAUDE.md`, `data/generation/`, docstrings of the bank scripts and the chat judge. Commits `2945b23`, `001ba66`, `ad3c637`, `09b13e1`, `2cc4eec`, `1a330af`, `1f6c87b`, `432b66b`.
@@ -271,3 +270,38 @@ Older entries are in [PROGRESS_ARCHIVE.md](PROGRESS_ARCHIVE.md); both files are 
 **Tests:** 295 tests pass; no test was added or changed (none depended on the hash). `check_dataset.py` has no unit tests: each new check was confirmed to fire by breaking a copy of `globex` one rule at a time (11 cases), in a throwaway script. `check_dataset.py` passes for both companies. The app loads `globex` with the default `COMMITMENTS_SOURCE=saved` (73 commitments, reference date 2026-10-12). The GitHub CI was not run (it needs a push).
 
 **Issues:** closed #61.
+
+## 2026-12-01 — The retrieval rules understand English questions
+
+**Purpose:** work on #62. The sample in English (`globex`) brought every commitment for questions like "What is due this week?", because the rules only knew Spanish phrases. Before the rules, the app needed to know which language it works in, which no issue covered.
+
+**Input:** the question text, the catalog, and the new setting `APP_LANGUAGE` (`es` or `en`, default `es`); `language` of each `company.json` for the scripts.
+
+**Output:**
+- `Settings.language`, read from `APP_LANGUAGE` in `app/config.py` and documented in `.env.example`; an invalid value stops the app at startup.
+- `prepare_sample` refuses to load a company whose `language` differs from the setting.
+- `Phrases`, `SPANISH` and `ENGLISH` in `app/answering/retrieval.py`; `RuleRetriever` and `AllCommitmentsRetriever` take the language as a parameter.
+- English rules: "this week", "next week", "my boss", "the boss of X", "with X", "I have", "I promised", "promised me", "involve".
+- `data/globex/retrieval_bank.jsonl` (64 questions) from `scripts/dataset/retrieval_bank_globex.py`; the CI runs `evaluate_retrieval.py globex --strict` next to the `lamanija` line.
+- `evaluate_retrieval.py` prints a GitHub error annotation (company, suite, questions that lose commitments, command to repeat) when `--strict` fails inside GitHub Actions.
+- Tests: 7 for the English rules in `tests/test_retrieval.py`, 1 for the language check in `tests/test_sample.py`; 303 pass.
+
+**Logic:**
+1. The language is picked once, before the app starts (see "The language of the app is the `APP_LANGUAGE` setting"). `Settings` carries it; `create_app` hands it to the `RuleRetriever` it builds for each request.
+2. Each language is one `Phrases` table: boss words, "the boss of X", "this week", "next week", words that speak of the user, "with" and its articles, "involve". `find_filters` takes the table of the configured language, so a question is never read with the other language's phrases (see "The retrieval rules read the phrases of one language, the configured one"); a phrase of the other language filters nothing and the result stays wide.
+3. The rules keep the principle of the module: they narrow only when they understand the phrase. In English, "tell me" and "give me" do not mean the user; "promised me" and "owes me" do.
+4. The evaluation scripts have no `Settings`: `evaluate_retrieval.py` reads the language from the `company.json` it measures.
+5. `check_bank_sensitivity.py` breaks a rule in every language at once, by replacing the `PHRASES` table, so the mutation list is the same for both companies. On `globex` two mutations went undetected ("van" as a name, accent folding) until two questions were added; it is run by hand, not in the CI.
+
+**Important assumptions:**
+- The language check fails with a `ValueError` and, run with `uvicorn`, prints a full traceback; the same happens to every startup configuration error (#59, comment of 2026-12-01).
+- The `globex` bank mirrors the one of `lamanija` (same ids and conditions, same angles) instead of being smaller, plus an accented name; the "van" question is an English sentence about a van.
+- The retrievers take `language` without a default value, so a caller cannot forget it; the factories of the scripts take it as third argument.
+- `LANGUAGE` is not the variable name because systems use it for gettext (see the decision).
+- "X's boss" is not understood: the rule adds the user's boss to the result, which is wider, not narrower (#70). Deduced from reading the rules, not measured.
+- Not done: the answering prompt and its statuses are still Spanish (#63); the default company and `APP_LANGUAGE` stay `lamanija` and `es` until #64 changes both; choosing the language in the page is #65.
+- `check_bank_sensitivity.py` keeps its blind spot for a week one day shorter (#25).
+
+**Issues:** closed #62. Opened #70.
+
+**Location:** `app/answering/retrieval.py`, `app/config.py`, `app/ingestion/sample.py`, `app/main.py`, `.env.example`, `.github/workflows/ci.yml`, `data/globex/retrieval_bank.jsonl`, `scripts/dataset/retrieval_bank_globex.py`, `scripts/quality/evals/evaluate_retrieval.py`, `scripts/quality/checks/check_bank_sensitivity.py`, `docs/QUESTION_BANKS.md`, `README.md`, `tests/test_retrieval.py`, `tests/test_sample.py`, `tests/test_config.py`, `tests/test_answering.py`. Commits `91c92fd`, `1ae2cfa`, `06baaa1`, `60d91ac`.
