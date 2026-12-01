@@ -17,5 +17,6 @@ jobs:
       - run: uv run scripts/dataset/check_dataset.py
       - run: uv run scripts/quality/checks/check_chat_judge.py
       - run: uv run scripts/quality/evals/evaluate_retrieval.py lamanija --strict --no-log
+      - run: uv run scripts/quality/evals/evaluate_retrieval.py globex --strict --no-log
       - run: uv run scripts/quality/checks/smoke_test.py
       - run: uv run scripts/quality/checks/smoke_test_docker.py

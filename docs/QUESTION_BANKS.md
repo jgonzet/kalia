@@ -16,7 +16,7 @@ Rules shared by both:
 
 ## What each term means
 
-The meaning every answer is computed with, in the banks and in `questions.jsonl`. A new term needs its row here first. Every commitment counts as open (V0 has no status).
+The meaning every answer is computed with, in the banks and in `questions.jsonl`. A new term needs its row here first. Every commitment counts as open (V0 has no status). Terms are written in Spanish; the bank of `globex` asks the same questions in English ("this week", "next week", "my boss", "the boss of X", "with X", "I promised", "promised me", "involve"), with the same meaning.
 
 | Term in a question | Answer |
 |---|---|
@@ -49,7 +49,7 @@ Same format as `questions.jsonl` plus `category` and `rule`. Optional `known_gap
 
 | Category | Angle | Questions |
 |---|---|---|
-| `person` | surname, first name, full name, lowercase, a typo, by role, in a chatty sentence, two people, a shared surname, someone unknown, a particle ("van") | 11 |
+| `person` | surname, first name, full name, lowercase, a typo, by role, in a chatty sentence, two people, a shared surname, someone unknown, a particle ("van") | 11 (`globex`: 12, adds an accented name) |
 | `direction` | user to X, X to user, X to anyone, anyone to X, any with X, "involve" with a first-person word, "con"/"mi"/"me" that say nothing about direction, X and Y without the user, "mine", "owed to me" | 13 |
 | `hierarchy` | the boss both ways, a synonym, the boss's boss, someone else's boss, peers, no reports | 7 |
 | `date` | today, tomorrow, next and last week, this month, overdue, undated, a weekday, an exact date, a range, an empty day, "viene" that is not next week | 12 |
