@@ -272,7 +272,7 @@ class TestLLMAnswerer:
         counting = Counting(str(tmp_path / "c.db"), "owner")
         counting.save_catalog(CATALOG)
         counting.save_document_commitments("d", [commitment(1)])
-        LLMAnswerer(StubLLM(), RuleRetriever(counting, TODAY), counting, TODAY).answer("¿Qué hay con Beto?")
+        LLMAnswerer(StubLLM(), RuleRetriever(counting, TODAY, "es"), counting, TODAY).answer("¿Qué hay con Beto?")
         assert Counting.loads == 1
 
     def test_another_prompt_file_can_be_used(self, tmp_path: Path) -> None:

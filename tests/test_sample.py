@@ -144,3 +144,8 @@ def test_sample_endpoint_says_where_the_commitments_came_from(settings: Settings
 def test_sample_endpoint_says_so_when_there_is_no_sample(tmp_path: Path) -> None:
     plain = Settings(llm_backend="fake", db_path=str(tmp_path / "p.db"))
     assert TestClient(create_app(plain)).get("/sample").json()["loaded"] is False
+
+
+def test_prepare_sample_rejects_a_company_in_another_language(settings: Settings, store: SqliteStore) -> None:
+    with pytest.raises(ValueError, match="APP_LANGUAGE"):
+        prepare_sample(replace(settings, language="en"), store, None)

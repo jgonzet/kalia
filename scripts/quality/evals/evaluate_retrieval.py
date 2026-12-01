@@ -33,6 +33,7 @@ sys.path.insert(0, str(ROOT))  # make `app` and `scripts` importable
 
 from scripts.quality import run_log  # noqa: E402
 from app.answering import Retriever  # noqa: E402
+from app.config import Language  # noqa: E402
 from app.answering.retrieval import AllCommitmentsRetriever, RuleRetriever  # noqa: E402
 from app.ingestion.dataset import DatasetSource  # noqa: E402
 from app.models import Catalog, Commitment  # noqa: E402
@@ -235,17 +236,18 @@ def log_suite(suite: str, results: list[QuestionResult], questions: list[Questio
 def evaluate(
     company_dir: Path,
     suites: list[str],
-    build_retriever: Callable[[SqliteStore, date], Retriever] = RuleRetriever,
+    build_retriever: Callable[[SqliteStore, date, Language], Retriever] = RuleRetriever,
 ) -> dict[str, tuple[list[QuestionRecord], list[QuestionResult]]]:
     """Measure the chosen suites with the retriever `build_retriever` makes; return, per suite, its questions and results."""
     source = DatasetSource(company_dir)
     catalog = source.catalog()
     reference_date = date.fromisoformat(source.company["reference_date"])
+    language: Language = source.company["language"]
     held_out = set(source.company.get("held_out", []))
     outcome = {}
     with tempfile.TemporaryDirectory() as tmp:
         retrievers = {
-            stage: build_retriever(build_store(str(Path(tmp) / f"{stage}.db"), company_dir, catalog, include, held_out), reference_date)
+            stage: build_retriever(build_store(str(Path(tmp) / f"{stage}.db"), company_dir, catalog, include, held_out), reference_date, language)
             for stage, include in (("initial", False), ("after", True))
         }
         for suite in suites:

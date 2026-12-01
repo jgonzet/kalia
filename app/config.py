@@ -31,6 +31,10 @@ DEFAULT_LLM_TIMEOUT_SECONDS = 120.0
 CommitmentsSource = Literal["saved", "extraction"]
 COMMITMENTS_SOURCES = ("saved", "extraction")
 
+# The language of the app: the one the question rules, the answers and the sample company are in. Only one at a time.
+Language = Literal["es", "en"]
+LANGUAGES = ("es", "en")
+
 # Ollama's native API is at the server root; any OpenAI-compatible endpoint is at `/v1`.
 DEFAULT_BASE_URLS = {"ollama": "http://localhost:11434", "openai_compatible": "http://localhost:11434/v1"}
 # The context window the app asks Ollama for. Measured on 2026-10-17 with `qwen2.5:14b` on a 12 GB GPU: 10240 tokens
@@ -179,6 +183,7 @@ class Settings:
     db_path: str = "kalia.db"
     owner_id: str = "local"
     sample_company: str | None = None
+    language: Language = "es"
     commitments_source: CommitmentsSource = "saved"
 
     def default_llm(self) -> LLMSettings:
@@ -219,6 +224,9 @@ class Settings:
         source = os.environ.get("COMMITMENTS_SOURCE") or defaults.commitments_source
         if source not in COMMITMENTS_SOURCES:
             raise ValueError(f"COMMITMENTS_SOURCE must be one of {', '.join(COMMITMENTS_SOURCES)}, got {source!r}")
+        language = os.environ.get("APP_LANGUAGE") or defaults.language
+        if language not in LANGUAGES:
+            raise ValueError(f"APP_LANGUAGE must be one of {', '.join(LANGUAGES)}, got {language!r}")
         return cls(
             llm_backend=llm["backend"] if llm else defaults.llm_backend,
             llm_base_url=llm["base_url"] if llm else defaults.llm_base_url,
@@ -231,5 +239,6 @@ class Settings:
             db_path=os.environ.get("DB_PATH") or defaults.db_path,
             owner_id=os.environ.get("OWNER_ID") or defaults.owner_id,
             sample_company=os.environ.get("SAMPLE_COMPANY") or defaults.sample_company,
+            language=language,
             commitments_source=source,
         )

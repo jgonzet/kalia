@@ -24,7 +24,7 @@ class SampleInfo:
 
 
 def prepare_sample(settings: Settings, store: Store, extractor: CommitmentExtractor | None) -> tuple[Settings, SampleInfo]:
-    """Load `data/<SAMPLE_COMPANY>/` into the store; return the settings with its date as the default "today", and its info.
+    """Load `data/<SAMPLE_COMPANY>/` into the store, after checking its language is `APP_LANGUAGE`; return the settings with its date as the default "today", and its info.
 
     It loads when the store has no catalog or lacks a document of the sample (an interrupted load is completed on the
     next start, since loading again replaces what was there); a store that holds the whole sample is left as it is.
@@ -40,6 +40,11 @@ def prepare_sample(settings: Settings, store: Store, extractor: CommitmentExtrac
     failed = 0
     dataset = DatasetSource(company_dir)
     company = dataset.company
+    if company["language"] != settings.language:
+        raise ValueError(
+            f"APP_LANGUAGE={settings.language!r} but SAMPLE_COMPANY={settings.sample_company!r} is in {company['language']!r}: "
+            "set both to the same language"
+        )
     source_docs = list(dataset.documents())
     saved = None
     if settings.commitments_source == "saved":

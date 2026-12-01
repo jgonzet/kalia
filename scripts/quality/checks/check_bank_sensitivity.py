@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT))  # make `app` and `scripts` importable
 
 from scripts.quality.evals import evaluate_retrieval  # noqa: E402
 from app.answering import Retriever, retrieval  # noqa: E402
+from app.config import Language  # noqa: E402
 from app.answering.retrieval import AllCommitmentsRetriever, QuestionFilters  # noqa: E402
 from app.models import Catalog, Commitment  # noqa: E402
 from app.storage import Store  # noqa: E402
@@ -36,11 +37,11 @@ from app.storage import Store  # noqa: E402
 ORIGINAL_FIND_FILTERS = retrieval.find_filters
 NEVER = r"(?!)"  # a regular expression that matches nothing
 
-RetrieverFactory = Callable[[Store, date], Retriever]
+RetrieverFactory = Callable[[Store, date, Language], Retriever]
 
 
 class ReturnsNothing:
-    def __init__(self, store: Store, today: date) -> None:
+    def __init__(self, store: Store, today: date, language: Language) -> None:
         pass
 
     def retrieve(self, question: str) -> list[Commitment]:

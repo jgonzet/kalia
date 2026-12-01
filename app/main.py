@@ -115,7 +115,7 @@ def create_app(
         """The injected answerer, or one built with "today" as of this request, so it does not freeze at startup."""
         today = settings.today
         return answerer or LLMAnswerer(
-            llms["answerer"], RuleRetriever(store, today), store, today, context_tokens=settings.llm_for("answerer").context_tokens
+            llms["answerer"], RuleRetriever(store, today, settings.language), store, today, context_tokens=settings.llm_for("answerer").context_tokens
         )
 
     app = FastAPI(title="KALIA")

@@ -6,7 +6,7 @@ import pytest
 import app.config as config
 from app.config import Settings
 
-ENV_VARS = ("LLM_BACKEND", "LLM_BASE_URL", "LLM_CONTEXT_TOKENS", "LLM_MODEL", "LLM_API_KEY", "REFERENCE_DATE", "DB_PATH", "SAMPLE_COMPANY", "COMMITMENTS_SOURCE")
+ENV_VARS = ("LLM_BACKEND", "LLM_BASE_URL", "LLM_CONTEXT_TOKENS", "LLM_MODEL", "LLM_API_KEY", "REFERENCE_DATE", "DB_PATH", "SAMPLE_COMPANY", "APP_LANGUAGE", "COMMITMENTS_SOURCE")
 
 
 @pytest.fixture(autouse=True)
@@ -69,3 +69,4 @@ def test_env_files_are_loaded_and_the_environment_wins(tmp_path: Path, monkeypat
     settings = Settings.from_env()
     assert settings.llm_model == "from-environment"
     assert settings.reference_date == date(2026, 10, 12)
+

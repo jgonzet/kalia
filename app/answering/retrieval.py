@@ -10,6 +10,7 @@ import unicodedata
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from app.config import Language
 from app.models import Catalog, Commitment, Person
 from app.storage import Store
 
@@ -50,9 +51,10 @@ class RuleRetriever:
     Without a catalog nothing can be recognised, so every commitment is returned.
     """
 
-    def __init__(self, store: Store, today: date) -> None:
+    def __init__(self, store: Store, today: date, language: Language) -> None:
         self._store = store
         self._today = today
+        self._language = language
 
     def retrieve(self, question: str, catalog: Catalog | None = None) -> list[Commitment]:
         """Return the commitments that match the filters found in the question, ordered by id.
@@ -72,7 +74,7 @@ class RuleRetriever:
 class AllCommitmentsRetriever:
     """Retrieves every commitment whatever the question: the baseline any real retrieval has to improve on."""
 
-    def __init__(self, store: Store, today: date) -> None:
+    def __init__(self, store: Store, today: date, language: Language) -> None:
         self._store = store
 
     def retrieve(self, question: str, catalog: Catalog | None = None) -> list[Commitment]:

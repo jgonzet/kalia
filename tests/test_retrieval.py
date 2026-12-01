@@ -37,7 +37,7 @@ class FakeStore:
 
 
 def retrieve(question: str, commitments: list[Commitment], catalog: Catalog | None = CATALOG) -> list[str]:
-    retriever = RuleRetriever(FakeStore(commitments, catalog), TODAY)  # type: ignore[arg-type]
+    retriever = RuleRetriever(FakeStore(commitments, catalog), TODAY, "es")  # type: ignore[arg-type]
     return [c.id for c in retriever.retrieve(question)]
 
 
@@ -199,7 +199,7 @@ def test_a_boss_of_somebody_unknown_is_not_read_as_my_boss(commitments: list[Com
 
 
 def test_the_baseline_retriever_returns_everything(commitments: list[Commitment]) -> None:
-    retriever = AllCommitmentsRetriever(FakeStore(commitments), TODAY)  # type: ignore[arg-type]
+    retriever = AllCommitmentsRetriever(FakeStore(commitments), TODAY, "es")  # type: ignore[arg-type]
     assert [c.id for c in retriever.retrieve("¿Qué compromisos tengo con Smithers?")] == [c.id for c in commitments]
 
 
