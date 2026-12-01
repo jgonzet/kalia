@@ -20,6 +20,7 @@ not percentages. If a question has several versions, the latest one is used. The
 
 import argparse
 import json
+import os
 import sys
 import tempfile
 from collections import defaultdict
@@ -256,6 +257,16 @@ def evaluate(
     return outcome
 
 
+def github_error(company: str, suite: str, lost: list[QuestionResult]) -> str:
+    """A GitHub Actions error annotation: the run page shows it at the top, with the questions that lost commitments and how to repeat the run."""
+    questions = ", ".join(f"{r.name} ({r.missing} of {r.expected} missing)" for r in lost)
+    return (
+        f"::error title=Retrieval lost commitments ({company}, {suite})::"
+        f"{len(lost)} question(s) lose commitments with no known gap declared: {questions}. "
+        f"Repeat it with: uv run scripts/quality/evals/evaluate_retrieval.py {company} --suite {suite} --strict"
+    )
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("company")
@@ -282,7 +293,10 @@ def main(argv: list[str]) -> int:
     failed = False
     for suite, (questions, results) in outcome.items():
         print_suite(suite, results)
-        failed = failed or bool(unexpected_missing(results))
+        lost = unexpected_missing(results)
+        failed = failed or bool(lost)
+        if args.strict and lost and os.environ.get("GITHUB_ACTIONS") == "true":
+            print(github_error(args.company, suite, lost))
         if not args.no_log:
             log_suite(suite, results, questions, args.company, retriever_class.__name__, reference_date)
     return 1 if args.strict and failed else 0
