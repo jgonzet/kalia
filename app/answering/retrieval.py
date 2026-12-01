@@ -15,23 +15,66 @@ from app.models import Catalog, Commitment, Person
 from app.storage import Store
 
 WEEK_DAYS_AFTER_TODAY = 6
-BOSS_WORDS = ("jefe", "jefa")
-INVOLVES_WORDS = ("involucr",)
-# The only phrases about a week that filter; any other mention ("la semana pasada", "la semana del 19",
-# "dentro de una semana") leaves the dates unfiltered.
-THIS_WEEK = r"\besta semana\b|\bsemana actual\b|\b(?:en|durante) la semana\b"
-NEXT_WEEK = r"\bsemana (?:que viene|proxima|siguiente|entrante)\b|\b(?:proxima|siguiente) semana\b"
 # Parts of a name that are also ordinary words ("van" in "Van Houten"): they only count inside the full name.
 NAME_PARTICLES = ("de", "del", "la", "las", "los", "el", "y", "van", "von", "da", "di", "le", "dos")
-# What tells the question speaks of the user. "con" counts only before a person ("con Frink"); "me" only with a verb of
-# promising or owing in the third person ("me prometió", "me deben"), not in a request ("¿me podés decir...?");
-# "mi", "mis" and "yo" do not count: "para mi demo" says nothing about who promised what to whom.
-FIRST_PERSON_WORDS = ("conmigo", "tengo", "tenemos", "prometi", "debo")
-TO_THE_USER = (
-    r"\bme (?:prometio|prometieron|promete|prometen|debe|deben|debia|debian|entrego|entregaron|mando|mandaron"
-    r"|paso|pasaron|dio|dieron|pidio|pidieron|envio|enviaron)\b"
+
+
+@dataclass(frozen=True)
+class Phrases:
+    """The words and phrases of one language that the rules understand. All of them are written without accents."""
+
+    boss_words: tuple[str, ...]
+    my_boss: tuple[str, ...]  # "mi jefe": the user's boss, also as the target of "the boss of ..."
+    manager_of: str  # regex: "jefe de", "boss of"
+    involves_words: tuple[str, ...]  # substrings: "involucr" covers "involucran" and "involucrado"
+    # The only phrases about a week that filter; any other mention ("la semana pasada", "last week", "a week from now")
+    # leaves the dates unfiltered.
+    this_week: str
+    next_week: str
+    # What tells the question speaks of the user. "me" counts only with a verb of promising or owing in the third person
+    # ("me prometió", "promised me"), not in a request ("¿me podés decir...?", "can you tell me"); "mi", "mis", "yo" and
+    # "my" do not count: "para mi demo" says nothing about who promised what to whom.
+    first_person: str  # regex
+    to_the_user: str  # regex
+    # "con" counts only before a person ("con Frink"), a boss, or one of them after an article or a possessive.
+    with_word: str
+    determiners: str  # regex alternatives that may sit between `with_word` and the person: "el|la|mi", "the|my"
+
+
+SPANISH = Phrases(
+    boss_words=("jefe", "jefa"),
+    my_boss=("mi jefe", "mi jefa"),
+    manager_of=r"\bjef[ea]s? de\b",
+    involves_words=("involucr",),
+    this_week=r"\besta semana\b|\bsemana actual\b|\b(?:en|durante) la semana\b",
+    next_week=r"\bsemana (?:que viene|proxima|siguiente|entrante)\b|\b(?:proxima|siguiente) semana\b",
+    first_person=r"\b(?:conmigo|tengo|tenemos|prometi|debo)\b",
+    to_the_user=(
+        r"\bme (?:prometio|prometieron|promete|prometen|debe|deben|debia|debian|entrego|entregaron|mando|mandaron"
+        r"|paso|pasaron|dio|dieron|pidio|pidieron|envio|enviaron)\b"
+    ),
+    with_word="con",
+    determiners="el|la|los|las|mi|mis",
 )
-MANAGER_OF = r"\bjef[ea]s? de\b"
+
+ENGLISH = Phrases(
+    boss_words=("boss",),
+    my_boss=("my boss",),
+    manager_of=r"\bboss(?:es)? of\b",
+    involves_words=("involv",),
+    this_week=r"\bthis week\b|\bcurrent week\b|\b(?:during|within) the week\b",
+    next_week=r"\bnext week\b|\b(?:coming|following) week\b",
+    first_person=r"\b(?:i|we) (?:have|had|owe|owed|promise|promised|need|must)\b|\bwith me\b|\bi'?m owed\b",
+    to_the_user=(
+        r"\b(?:promised|promises|promise|owes|owe|owed|delivered|sent|gave|gives|handed|passed|asked|requested) me\b"
+        r"|\b(?:owed|due) to me\b"
+    ),
+    with_word="with",
+    determiners="the|my",
+)
+
+# The rules of the language the app is set to (`APP_LANGUAGE`); a question is never read with another language's phrases.
+PHRASES: dict[Language, Phrases] = {"es": SPANISH, "en": ENGLISH}
 
 
 @dataclass(frozen=True)
@@ -65,7 +108,7 @@ class RuleRetriever:
         catalog = catalog or self._store.load_catalog()
         if catalog is None:
             return commitments
-        filters = find_filters(question, catalog, self._today)
+        filters = find_filters(question, catalog, self._today, self._language)
         user = _user_person(catalog)
         user_id = user.id if user else None
         return [c for c in commitments if _matches(c, filters, user_id)]
@@ -82,52 +125,53 @@ class AllCommitmentsRetriever:
         return self._store.list_commitments()
 
 
-def find_filters(question: str, catalog: Catalog, today: date) -> QuestionFilters:
-    """Read the person, boss and week filters out of the question text."""
+def find_filters(question: str, catalog: Catalog, today: date, language: Language) -> QuestionFilters:
+    """Read the person, boss and week filters out of the question text, with the phrases of `language`."""
+    phrases = PHRASES[language]
     text = _normalize(question)
-    text, manager_ids, unresolved_manager = _resolve_managers(text, catalog)
+    text, manager_ids, unresolved_manager = _resolve_managers(text, catalog, phrases)
     person_ids = [p.id for p in _people_named(text, catalog)]
     for manager_id in manager_ids:
         if manager_id not in person_ids:
             person_ids.append(manager_id)
-    if not unresolved_manager and any(_has_word(text, word) for word in BOSS_WORDS):
+    if not unresolved_manager and any(_has_word(text, word) for word in phrases.boss_words):
         boss_id = _boss_id(catalog)
         if boss_id and boss_id not in person_ids:
             person_ids.append(boss_id)
-    due_from, due_to = _week_range(text, today)
-    mentions_user = _has_first_person_word(text) or _is_with_a_person(text, catalog)
+    due_from, due_to = _week_range(text, today, phrases)
+    mentions_user = _has_first_person_word(text, phrases) or _is_with_a_person(text, catalog, phrases)
     return QuestionFilters(
         person_ids=tuple(person_ids),
-        involves_anyone=any(word in text for word in INVOLVES_WORDS) or not mentions_user,
+        involves_anyone=any(word in text for word in phrases.involves_words) or not mentions_user,
         due_from=due_from,
         due_to=due_to,
     )
 
 
-def _week_range(text: str, today: date) -> tuple[date | None, date | None]:
+def _week_range(text: str, today: date, phrases: Phrases) -> tuple[date | None, date | None]:
     """Dates of "this week" or "next week" if the question says so in a phrase we know; otherwise no dates."""
-    if re.search(NEXT_WEEK, text):
+    if re.search(phrases.next_week, text):
         return today + timedelta(days=WEEK_DAYS_AFTER_TODAY + 1), today + timedelta(days=2 * WEEK_DAYS_AFTER_TODAY + 1)
-    if re.search(THIS_WEEK, text):
+    if re.search(phrases.this_week, text):
         return today, today + timedelta(days=WEEK_DAYS_AFTER_TODAY)
     return None, None
 
 
-def _resolve_managers(text: str, catalog: Catalog) -> tuple[str, list[str], bool]:
-    """Turn "el jefe de X" and "el jefe de mi jefe" into the manager's id and cut those phrases out of the text.
+def _resolve_managers(text: str, catalog: Catalog, phrases: Phrases) -> tuple[str, list[str], bool]:
+    """Turn "el jefe de X" and "el jefe de mi jefe" (in English "the boss of X") into the manager's id and cut those phrases out of the text.
 
     Returns the text without the resolved phrases, the manager ids, and whether a "jefe de ..." phrase
     was left that names nobody known (then "jefe" must not be read as the user's boss).
     """
     people = {p.id: p for p in catalog.people}
     references = _name_references(catalog)
-    alternatives = sorted(references, key=len, reverse=True) + ["mi jefe", "mi jefa"]
-    pattern = re.compile(rf"{MANAGER_OF} (?P<ref>{'|'.join(re.escape(a) for a in alternatives)})\b")
+    alternatives = sorted(references, key=len, reverse=True) + list(phrases.my_boss)
+    pattern = re.compile(rf"{phrases.manager_of} (?P<ref>{'|'.join(re.escape(a) for a in alternatives)})\b")
     manager_ids: list[str] = []
 
     def resolve(match: re.Match[str]) -> str:
         reference = match["ref"]
-        if reference in ("mi jefe", "mi jefa"):
+        if reference in phrases.my_boss:
             boss = people.get(_boss_id(catalog) or "")
             manager_id = boss.reports_to if boss else None
         else:
@@ -137,7 +181,7 @@ def _resolve_managers(text: str, catalog: Catalog) -> tuple[str, list[str], bool
         return " "
 
     text = pattern.sub(resolve, text)
-    return text, manager_ids, re.search(MANAGER_OF, text) is not None
+    return text, manager_ids, re.search(phrases.manager_of, text) is not None
 
 
 def _name_references(catalog: Catalog) -> dict[str, Person]:
@@ -155,14 +199,14 @@ def _unique_name_parts(people: list[Person]) -> dict[str, Person]:
     return {part: next(iter(by_id.values())) for part, by_id in owners.items() if len(by_id) == 1}
 
 
-def _has_first_person_word(text: str) -> bool:
-    return any(_has_word(text, word) for word in FIRST_PERSON_WORDS) or re.search(TO_THE_USER, text) is not None
+def _has_first_person_word(text: str, phrases: Phrases) -> bool:
+    return re.search(phrases.first_person, text) is not None or re.search(phrases.to_the_user, text) is not None
 
 
-def _is_with_a_person(text: str, catalog: Catalog) -> bool:
-    """True if "con" is followed by a person or by "jefe" ("con Frink", "con el profesor", "con mi jefe")."""
-    names = sorted(_name_references(catalog), key=len, reverse=True) + list(BOSS_WORDS)
-    pattern = rf"\bcon (?:(?:el|la|los|las|mi|mis) )?(?:{'|'.join(re.escape(name) for name in names)})\b"
+def _is_with_a_person(text: str, catalog: Catalog, phrases: Phrases) -> bool:
+    """True if "con" ("with") is followed by a person or by "jefe" ("boss"): "con Frink", "con el profesor", "with my boss"."""
+    names = sorted(_name_references(catalog), key=len, reverse=True) + list(phrases.boss_words)
+    pattern = rf"\b{phrases.with_word} (?:(?:{phrases.determiners}) )?(?:{'|'.join(re.escape(name) for name in names)})\b"
     return re.search(pattern, text) is not None
 
 

@@ -3,6 +3,7 @@ from datetime import date, timedelta
 import pytest
 
 from app.answering.retrieval import AllCommitmentsRetriever, RuleRetriever
+from app.config import Language
 from app.models import Catalog, Commitment, Person
 
 TODAY = date(2026, 10, 12)
@@ -36,8 +37,8 @@ class FakeStore:
         return self._catalog
 
 
-def retrieve(question: str, commitments: list[Commitment], catalog: Catalog | None = CATALOG) -> list[str]:
-    retriever = RuleRetriever(FakeStore(commitments, catalog), TODAY, "es")  # type: ignore[arg-type]
+def retrieve(question: str, commitments: list[Commitment], catalog: Catalog | None = CATALOG, language: Language = "es") -> list[str]:
+    retriever = RuleRetriever(FakeStore(commitments, catalog), TODAY, language)  # type: ignore[arg-type]
     return [c.id for c in retriever.retrieve(question)]
 
 
@@ -281,3 +282,55 @@ def test_me_with_a_verb_of_promising_or_owing_does_mean_the_user(commitments: li
     assert retrieve("¿Qué me prometió Frink?", commitments) == ["c"]
     assert retrieve("¿Qué me debe Frink?", commitments) == ["c"]
     assert retrieve("¿Qué le prometí a Frink?", commitments) == ["c"]
+
+
+# --- English: the same rules with the phrases of the other language ---
+
+
+def retrieve_en(question: str, commitments: list[Commitment], catalog: Catalog | None = CATALOG) -> list[str]:
+    return retrieve(question, commitments, catalog, "en")
+
+
+def test_english_this_week_and_next_week() -> None:
+    items = [
+        commitment("this", USER, SMITHERS, TODAY + timedelta(days=3)),
+        commitment("next", USER, SMITHERS, TODAY + timedelta(days=9)),
+        commitment("later", USER, SMITHERS, TODAY + timedelta(days=30)),
+    ]
+    assert retrieve_en("Which commitments are due this week?", items) == ["this"]
+    assert retrieve_en("What is due next week?", items) == ["next"]
+    assert retrieve_en("What was due last week?", items) == ["this", "next", "later"]  # not a phrase it knows: no filter
+
+
+def test_english_with_a_person_means_the_commitments_shared_with_the_user(commitments: list[Commitment]) -> None:
+    assert retrieve_en("Which commitments do I have with Frink?", commitments) == ["c"]
+    assert retrieve_en("commitments with the Profesor Frink", commitments) == ["c"]
+    assert retrieve_en("What did Frink promise with the budget?", commitments) == ["c", "d"]  # "with" before a thing: Frink with anyone
+
+
+def test_english_boss_and_the_boss_of_someone(commitments: list[Commitment]) -> None:
+    assert retrieve_en("Which commitments do I have with my boss?", commitments) == ["a", "b"]
+    items = [commitment("smithers", SMITHERS, USER), commitment("other", FRINK, USER)]
+    assert retrieve_en("What did the boss of Patty promise?", items) == ["smithers"]  # Smithers manages Patty
+    assert retrieve_en("What did the boss of QA promise?", items) == ["smithers", "other"]  # nobody known: no filter
+
+
+def test_english_direction_words_about_the_user(commitments: list[Commitment]) -> None:
+    assert retrieve_en("What did I promise to Frink?", commitments) == ["c"]
+    assert retrieve_en("What did Frink promise me?", commitments) == ["c"]
+    assert retrieve_en("What does Frink owe me?", commitments) == ["c"]
+
+
+def test_english_my_and_a_request_with_me_do_not_mean_the_user(commitments: list[Commitment]) -> None:
+    assert retrieve_en("What did Frink promise for my demo?", commitments) == ["c", "d"]
+    assert retrieve_en("Can you tell me what Frink promised?", commitments) == ["c", "d"]
+
+
+def test_english_involves_brings_the_commitments_without_the_user(commitments: list[Commitment]) -> None:
+    assert retrieve_en("Which open commitments involve Frink?", commitments) == ["c", "d"]
+
+
+def test_a_question_is_read_only_with_the_phrases_of_the_configured_language(commitments: list[Commitment]) -> None:
+    everything = [c.id for c in commitments]
+    assert retrieve_en("¿Qué compromisos tengo con mi jefe?", commitments) == everything
+    assert retrieve("Which commitments do I have with my boss?", commitments) == everything

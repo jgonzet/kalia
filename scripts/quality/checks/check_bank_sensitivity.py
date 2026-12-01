@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT))  # make `app` and `scripts` importable
 from scripts.quality.evals import evaluate_retrieval  # noqa: E402
 from app.answering import Retriever, retrieval  # noqa: E402
 from app.config import Language  # noqa: E402
+from app.answering.retrieval import Phrases  # noqa: E402
 from app.answering.retrieval import AllCommitmentsRetriever, QuestionFilters  # noqa: E402
 from app.models import Catalog, Commitment  # noqa: E402
 from app.storage import Store  # noqa: E402
@@ -48,31 +49,36 @@ class ReturnsNothing:
         return []
 
 
-def _without_people(question: str, catalog: Catalog, today: date) -> QuestionFilters:
-    return replace(ORIGINAL_FIND_FILTERS(question, catalog, today), person_ids=())
+def _without_people(question: str, catalog: Catalog, today: date, language: Language) -> QuestionFilters:
+    return replace(ORIGINAL_FIND_FILTERS(question, catalog, today, language), person_ids=())
 
 
-def _without_dates(question: str, catalog: Catalog, today: date) -> QuestionFilters:
-    return replace(ORIGINAL_FIND_FILTERS(question, catalog, today), due_from=None, due_to=None)
+def _without_dates(question: str, catalog: Catalog, today: date, language: Language) -> QuestionFilters:
+    return replace(ORIGINAL_FIND_FILTERS(question, catalog, today, language), due_from=None, due_to=None)
 
 
-def _first_person_only(question: str, catalog: Catalog, today: date) -> QuestionFilters:
-    found = ORIGINAL_FIND_FILTERS(question, catalog, today)
+def _first_person_only(question: str, catalog: Catalog, today: date, language: Language) -> QuestionFilters:
+    found = ORIGINAL_FIND_FILTERS(question, catalog, today, language)
     return replace(found, person_ids=found.person_ids[:1])
 
 
-def _always_involves(question: str, catalog: Catalog, today: date) -> QuestionFilters:
-    return replace(ORIGINAL_FIND_FILTERS(question, catalog, today), involves_anyone=True)
+def _always_involves(question: str, catalog: Catalog, today: date, language: Language) -> QuestionFilters:
+    return replace(ORIGINAL_FIND_FILTERS(question, catalog, today, language), involves_anyone=True)
 
 
-def _without_manager_phrases(text: str, catalog: Catalog) -> tuple[str, list[str], bool]:
+def _without_manager_phrases(text: str, catalog: Catalog, phrases: Phrases) -> tuple[str, list[str], bool]:
     return text, [], False
 
 
-def _any_week_is_this_week(text: str, today: date) -> tuple[date | None, date | None]:
-    if "semana" in text:
+def _any_week_is_this_week(text: str, today: date, phrases: Phrases) -> tuple[date | None, date | None]:
+    if "semana" in text or "week" in text:
         return today, today + timedelta(days=retrieval.WEEK_DAYS_AFTER_TODAY)
     return None, None
+
+
+def _phrases(**changes: object) -> dict[Language, Phrases]:
+    """The phrases of every language with the given fields replaced: a mutation breaks a rule in the language of any company."""
+    return {language: replace(phrases, **changes) for language, phrases in retrieval.PHRASES.items()}  # type: ignore[arg-type]
 
 
 @dataclass(frozen=True)
@@ -88,10 +94,10 @@ MUTATIONS = [
     Mutation("ignores people", "no name is recognised", {"find_filters": _without_people}),
     Mutation("only the first person", "a question with two people uses only the first", {"find_filters": _first_person_only}),
     Mutation("treats 'van' as a name", "an ordinary word that is part of a name picks that person", {"NAME_PARTICLES": ()}),
-    Mutation("ignores 'jefe'", "'jefe' no longer becomes the user's manager", {"BOSS_WORDS": ()}),
+    Mutation("ignores 'jefe'", "'jefe' no longer becomes the user's manager", {"PHRASES": _phrases(boss_words=())}),
     Mutation("ignores 'jefe de X'", "'el jefe de Edna' is read as the user's boss", {"_resolve_managers": _without_manager_phrases}),
-    Mutation("ignores 'esta semana'", "'esta semana' no longer filters by dates", {"THIS_WEEK": NEVER}),
-    Mutation("ignores 'que viene'", "'la semana que viene' is read as this week", {"NEXT_WEEK": NEVER}),
+    Mutation("ignores 'esta semana'", "'esta semana' no longer filters by dates", {"PHRASES": _phrases(this_week=NEVER)}),
+    Mutation("ignores 'que viene'", "'la semana que viene' is read as this week", {"PHRASES": _phrases(next_week=NEVER)}),
     Mutation("any 'semana' is this week", "'la semana pasada' is read as this week", {"_week_range": _any_week_is_this_week}),
     Mutation("ignores dates", "no date filter at all", {"find_filters": _without_dates}),
     Mutation("week of 7 days after today", "the week ends a day later", {"WEEK_DAYS_AFTER_TODAY": 7}),
@@ -101,12 +107,12 @@ MUTATIONS = [
         {"WEEK_DAYS_AFTER_TODAY": 5},
         blind_spot="no commitment of the dataset is due on a weekend, so the sixth day changes no answer (tests/test_retrieval.py covers it)",
     ),
-    Mutation("no first-person words", "'¿Qué le prometí a X?' brings the commitments without the user too", {"_has_first_person_word": lambda text: False}),
-    Mutation("ignores 'me prometió'", "'¿Qué me prometió X?' brings the commitments without the user too", {"TO_THE_USER": NEVER}),
-    Mutation("any 'me' counts", "'¿me podés decir...?' is read as being about the user", {"TO_THE_USER": r"\bme\b"}),
-    Mutation("'con' is not enough", "'con X' brings the commitments without the user too", {"_is_with_a_person": lambda text, catalog: False}),
-    Mutation("any 'con' counts", "'con el presupuesto' is read as being with the user", {"_is_with_a_person": lambda text, catalog: " con " in text}),
-    Mutation("ignores 'involucr'", "'involucran a X' no longer brings the commitments without the user", {"INVOLVES_WORDS": ()}),
+    Mutation("no first-person words", "'¿Qué le prometí a X?' brings the commitments without the user too", {"_has_first_person_word": lambda text, phrases: False}),
+    Mutation("ignores 'me prometió'", "'¿Qué me prometió X?' brings the commitments without the user too", {"PHRASES": _phrases(to_the_user=NEVER)}),
+    Mutation("any 'me' counts", "'¿me podés decir...?' is read as being about the user", {"PHRASES": _phrases(to_the_user=r"\bme\b")}),
+    Mutation("'con' is not enough", "'con X' brings the commitments without the user too", {"_is_with_a_person": lambda text, catalog, phrases: False}),
+    Mutation("any 'con' counts", "'con el presupuesto' is read as being with the user", {"_is_with_a_person": lambda text, catalog, phrases: f" {phrases.with_word} " in text}),
+    Mutation("ignores 'involucr'", "'involucran a X' no longer brings the commitments without the user", {"PHRASES": _phrases(involves_words=())}),
     Mutation("always 'involves'", "'con X' brings the commitments without the user too", {"find_filters": _always_involves}),
     Mutation("no accent folding", "'José' and 'jose' stop being the same name", {"_normalize": lambda text: text.lower()}),
     Mutation("returns everything", "the retriever filters nothing", build_retriever=AllCommitmentsRetriever),
