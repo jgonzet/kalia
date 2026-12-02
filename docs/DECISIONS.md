@@ -8,7 +8,7 @@ Superseded decisions are in [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md); this f
 Date: 2026-12-02
 Chose: the answers the local model (`qwen2.5:14b`) gets wrong are a known limitation, not work; the demo shows answers from Claude Sonnet 5.5, labeled as such (`docs/demo/answers.md`), until the API backend is tried (#43).
 Rejected: tuning prompts or adding retrieval rules until `qwen2.5:14b` answers well (work lost when the model changes, and rules instead of a model go against the product); a demo with the local model's answers (it shows the model's limit, not the app's).
-Why: on the same prompts, Claude named every commitment where `qwen2.5:14b` named about half (#72).
+Why: a better model already solves the problems found. Given the same prompts, Claude named every commitment of a week or of another person and filtered by direction without adding any, where `qwen2.5:14b` named from a quarter to three quarters of them (#72); tuning for the local model would work around its limit, not fix the app.
 Source: issues #54, #72.
 
 ## The answering prompt, its states and its fallback texts are picked with `APP_LANGUAGE`

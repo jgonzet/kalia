@@ -2,28 +2,27 @@
 
 ## Next
 
-Key path: an English demo in the README, with the whole app usable in English (chat page included). Items 1–6 only; everything after enriches it and does not block it.
+Key path: an English demo in the README, with the whole app usable in English (chat page included). Items 1–5 only; everything after enriches it and does not block it.
 
-1. #54 — Choose and test the demo questions with Ollama (local model only, no question after a new document; with the English prompt of #63 already in place)
-2. #60 — Make the chat page understandable to a first-time visitor, in English (uses the questions of #54 as clickable examples; may be split, see the issue)
-3. #64 — Make the English company the default and move the README to it
-4. #52 — Screenshots of the demo in the README (slim: local model, questions only; no form, no API)
-5. #69 — Audit the whole codebase before tagging v0
-6. #53 — Tag v0
+1. #60 — Make the chat page understandable to a first-time visitor, in English (the page language follows `APP_LANGUAGE`; the example questions are those of `docs/demo/answers.md`; may be split, see the issue)
+2. #64 — Make the English company the default and move the README to it (`APP_LANGUAGE` and compose included, see the comment)
+3. #52 — Screenshots of the demo in the README (with the Claude answers of `docs/demo/answers.md`, labeled as such; the issue body still says API model and depends on #40 and #43, which no longer holds)
+4. #69 — Audit the whole codebase before tagging v0
+5. #53 — Tag v0
 
 Enrichment, in this order:
 
-7. #55 — Bind the published port to localhost only
-8. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
-9. #43 — Try the real backends with an API key
-10. #49 — Connecting an LLM provider as a one-line change
-11. #50 — Show in the page whether the LLM is configured and reachable
-12. #56 — Make the app's log messages visible: LLM failures and startup
-13. #59 — Audit the first-run path for errors of every kind
-14. #47 — Test the documented setup on another machine and person
-15. #39 — Decide what comes after V0
+6. #55 — Bind the published port to localhost only
+7. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
+8. #43 — Try the real backends with an API key
+9. #49 — Connecting an LLM provider as a one-line change
+10. #50 — Show in the page whether the LLM is configured and reachable
+11. #56 — Make the app's log messages visible: LLM failures and startup
+12. #59 — Audit the first-run path for errors of every kind
+13. #47 — Test the documented setup on another machine and person
+14. #39 — Decide what comes after V0
 
-Synced at: 7122ff6
+Synced at: c8b251a
 
 This file is filled in with each /close-feature.
 
@@ -275,3 +274,35 @@ Older entries are in [PROGRESS_ARCHIVE.md](PROGRESS_ARCHIVE.md); both files are 
 **Issues:** closed #63. Opened none.
 
 **Location:** `app/answering/ordering.py`, `app/answering/prompt.py`, `app/answering/llm_answerer.py`, `app/main.py`, `app/prompts/answer_question.en.md`, `app/prompts/answer_question.history.md`, `scripts/quality/checks/try_questions.py`, `.env.example`, `README.md`, `tests/test_answering.py`. Commits `ad74e18`, `7122ff6`.
+
+## 2026-12-02 — The demo questions, and where the chat's limits come from
+
+**Purpose:** work on #54: choose the questions the English demo shows and try them. Trying them showed that the chat misses commitments, so the work also measured whether the misses come from the app or from the local model.
+
+**Input:** the English sample company (`data/globex/`, its saved extraction); the chat as it is (`RuleRetriever`, `app/prompts/answer_question.en.md`); `qwen2.5:14b` on Ollama, and Claude Sonnet 5.5 given the same prompts.
+
+**Output:**
+- `docs/demo/answers.md`: the five demo questions in order and Claude's answer to each, labeled as Claude's.
+- README, "Known limitations": the line on the chat says what `qwen2.5:14b` misses and that Claude, given the same prompts, does not.
+- `app/prompts/extract_commitments.md`: its example item uses two Globex names instead of two made-up Spanish ones.
+- Decision: "The app is not tuned to the local model; the target is a capable model behind an API".
+
+**Logic:**
+1. Each candidate question was asked 3 times with `qwen2.5:14b`, counting how many of the retrieved commitments the answer names and whether it adds any of the wrong direction, not only whether it answers. The five in `docs/demo/answers.md` are those #54 asked for, ordered simple to complex; the last one ("What commitments are due this week?") gets 3 or 4 of 15 with the local model and stays as a visible limit.
+2. The retriever was checked apart from the model: it brings exactly what each question needs (the acceptance questions of the retrieval bank, 13 of 13). The misses happen in the answering step.
+3. With `qwen2.5:14b` the model keeps mostly the commitments that involve the user and drops those between other people, against what the prompt says. Changing the prompt's language, the company or the people's names did not change it.
+4. The exact prompts the app builds were written to files and answered by Claude Code subagents told to act as a plain completion endpoint. Claude named every commitment and filtered by direction without adding any, so the limit is the local model's (#72).
+5. "What commitments do I have with my boss?" is different: the model is never told who the user's boss is. `qwen2.5:14b` answers that there are none, and Claude names Lenny's commitments but says the list does not tell who the boss is. That gap is the app's (#46).
+
+**Important assumptions:**
+- The demo answers come from Claude Code subagents, not from the app's `anthropic` backend, which has not been tried with an API key (#43). The subagents were told to read only the prompt files; the files they wrote were checked to come from `claude-sonnet-5-5`.
+- An answer was scored by finding the first 25 characters of each commitment's text in it. In most questions the retrieved list is already exactly right, so naming everything scores full; the two questions that need filtering by direction are the ones that test judgment.
+- Three runs per question, on one company and one machine. Only the demo answers of Claude are kept (`docs/demo/answers.md`); the other answers, of both models, were read and not saved. Their numbers are in #72 and #71.
+- The scripts that wrote the prompts and scored the answers were one-off and are not in the repo; `scripts/quality/checks/try_questions.py` prints answers but does not count.
+- The example names of the extraction prompt changed without a measurement. They are people of the Globex catalog; for `lamanija` they are unknown names, as the old ones were for both companies.
+
+**Location:** `docs/demo/answers.md`, `docs/DECISIONS.md`, `README.md`, `app/prompts/extract_commitments.md`, `app/prompts/answer_question.history.md` (the hash of the English prompt's row). Commits `342ffcb`, `d1b0477`, `c8b251a`.
+
+**Tests:** none added; nothing in `app/` changed except the example of the extraction prompt.
+
+**Issues:** closed #54; #72 and #71, opened in this unit, closed too (#72 is a known limitation of the local model; #71's boss part is the smallest case of #46). Opened #71 and #72.
