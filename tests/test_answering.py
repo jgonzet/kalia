@@ -5,8 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.answering import Answer
-from app.answering.llm_answerer import DEGRADED_TEXT, TOO_LONG_TEXT, LLMAnswerer, answer_from_commitments
-from app.answering.ordering import due_state, group_by_project
+from app.answering.llm_answerer import DEGRADED_TEXT, DEGRADED_TEXTS, TOO_LONG_TEXT, LLMAnswerer, answer_from_commitments
+from app.answering.ordering import DUE_STATES, due_state, group_by_project
 from app.answering.prompt import NO_PROJECT, build_prompt
 from app.answering.retrieval import RuleRetriever
 from app.config import Settings
@@ -382,3 +382,29 @@ class TestChatUsesTheReferenceDate:
         llm = StubLLM()
         settings = Settings(llm_backend="fake", reference_date=date(2026, 3, 12))
         assert asked_today(TestClient(create_app(settings, llm, store)), llm) == "2026-03-12"
+
+
+class TestLanguages:
+    """The prompt, the states and the fallback texts follow `APP_LANGUAGE`, like the retrieval rules."""
+
+    @pytest.mark.parametrize("language,marker", [("es", "Ejemplo ("), ("en", "Example (")])
+    def test_every_state_of_a_language_is_explained_in_its_prompt(self, language: str, marker: str) -> None:
+        prompt = build_prompt("q", [], CATALOG, TODAY, language=language)  # type: ignore[arg-type]
+        instructions = prompt[: prompt.index(marker)]
+        written = {due_state(commitment(1, d), TODAY, language) for d in (None, date(2026, 1, 1), TODAY)}  # type: ignore[arg-type]
+        assert written == set(vars(DUE_STATES[language]).values())  # type: ignore[index]
+        assert all(f'"{state}"' in instructions for state in written)
+
+    def test_the_english_prompt_has_no_placeholder_and_no_spanish_word_of_the_app(self) -> None:
+        commitments = [commitment(1), commitment(2, date(2026, 10, 1), "j-soon")]
+        prompt = build_prompt("q", commitments, CATALOG, TODAY, language="en")
+        assert "$" not in prompt
+        assert "| none | no date" in prompt and "## No project" in prompt and "| overdue" in prompt
+        for spanish in ("sin fecha", "atrasado", "pendiente", "Sin proyecto", "ninguna", "(ninguno)"):
+            assert spanish not in prompt
+        without_catalog = build_prompt("q", [], None, TODAY, language="en")
+        assert "Commitments:\n\n(none)\n" in without_catalog and "assistant of the person asking" in without_catalog
+
+    def test_the_fallback_text_is_in_the_language_of_the_app(self) -> None:
+        answer = answer_from_commitments(StubLLM(error=True), "q", [commitment(1)], CATALOG, TODAY, language="en")
+        assert answer.text == DEGRADED_TEXTS["en"] != DEGRADED_TEXT

@@ -3,9 +3,26 @@
 from dataclasses import dataclass
 from datetime import date
 
+from app.config import Language
 from app.models import Catalog, Commitment, Project
 
 _LAST = date.max
+
+
+@dataclass(frozen=True)
+class DueStates:
+    """The words one language uses for the three states of a commitment's due date."""
+
+    no_date: str
+    overdue: str
+    pending: str
+
+
+# The words are the ones the model reads in the prompt, so each language has its own (`APP_LANGUAGE`).
+DUE_STATES: dict[Language, DueStates] = {
+    "es": DueStates("sin fecha", "atrasado", "pendiente"),
+    "en": DueStates("no date", "overdue", "pending"),
+}
 
 
 @dataclass(frozen=True)
@@ -38,15 +55,15 @@ def group_by_project(commitments: list[Commitment], catalog: Catalog | None) -> 
     ]
 
 
-def due_state(commitment: Commitment, today: date) -> str:
-    """Whether the due date has passed: "sin fecha", "atrasado" (before today) or "pendiente" (today or later).
+def due_state(commitment: Commitment, today: date, language: Language = "es") -> str:
+    """Whether the due date has passed: no date, overdue (before today) or pending (today or later), in `language`.
 
-    The words are Spanish because the model reads them in the prompt. V0 has no commitment status, so "atrasado"
-    only says the date passed, not that nothing was done.
+    V0 has no commitment status, so "overdue" only says the date passed, not that nothing was done.
     """
+    words = DUE_STATES[language]
     if commitment.due is None:
-        return "sin fecha"
-    return "atrasado" if commitment.due < today else "pendiente"
+        return words.no_date
+    return words.overdue if commitment.due < today else words.pending
 
 
 def _project_order(project: Project) -> tuple[date, str]:
