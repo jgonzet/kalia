@@ -1,10 +1,10 @@
 # Demo answers
 
-The demo questions, in the order the demo shows them, and the chat's answer to each over the English sample company (Globex Games, reference date in `data/globex/company.json`).
+The chat's answer to each demo question over the English sample company (Globex Games, reference date in `data/globex/company.json`). The questions are those of `data/globex/demo_questions.json`, which the chat page offers as examples; section N answers its question N.
 
 Answers from Claude Sonnet 5.5 (`claude-sonnet-5-5`), obtained through Claude Code subagents given the prompts the app builds; not through the app's `anthropic` backend, which has not been tried with an API key yet (#43). With the default local model (`qwen2.5:14b`) questions 1 to 4 get the same commitments; question 5 gets 3 or 4 of the 15 (README, "Known limitations").
 
-## 1. What did Selma promise me?
+## Question 1
 
 ```text
 Whacking Day
@@ -16,7 +16,7 @@ Canyonero
 - Selma Bouvier -> Frank Grimes: deliver the animation of the update's new motorbike, 2026-10-30 (pending)
 ```
 
-## 2. What did I promise Milhouse?
+## Question 2
 
 ```text
 Whacking Day
@@ -24,7 +24,7 @@ Whacking Day
 - Frank Grimes -> Milhouse Van Houten: set up a playtest session with outside people, no date
 ```
 
-## 3. What commitments do I have with Edna, in both directions, and when are they due?
+## Question 3
 
 ```text
 Whacking Day
@@ -33,7 +33,7 @@ Whacking Day
 - Edna Krabappel -> Frank Grimes: polish the tower controls of the demo, 2026-10-23 (pending)
 ```
 
-## 4. What commitments do I have with Milhouse, in both directions, and when are they due?
+## Question 4
 
 ```text
 Whacking Day
@@ -47,7 +47,7 @@ Canyonero
 - Milhouse Van Houten -> Frank Grimes: send the cleaned-up list of open bugs, 2026-09-16 (overdue)
 ```
 
-## 5. What commitments are due this week?
+## Question 5
 
 ```text
 Whacking Day

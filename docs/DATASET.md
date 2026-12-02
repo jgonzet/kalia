@@ -15,6 +15,7 @@ Format of the files under `data/<company>/`. The reasons for each choice are in 
 | `documents/<document id>.md` | the texts: a metadata header plus free text |
 | `extracted/<extraction id>.json` | a saved extraction made by a real LLM or flow |
 | `questions.jsonl` | the acceptance questions with their expected answers |
+| `demo_questions.json` | optional: a JSON list of 3 to 5 question texts the chat page offers as examples, in the company's `language`, naming its people |
 | `retrieval_bank.jsonl`, `chat_bank.jsonl` | the question banks (`docs/QUESTION_BANKS.md`) |
 
 Ids carry the company as prefix: `<company>-pNN` people, `<company>-jNN` projects, `<company>-NNNN` documents (unique across companies), `<document id>-cN` commitments.
@@ -88,6 +89,7 @@ Claude Code writes the documents inside the repo from `data/generation/`: `base.
 - a person or project lacks a field of the table above, its id lacks the company prefix or its `company` differs, a `level` is not an integer, a `reports_to` is not a person, or a `deadline` is not a date or `null`;
 - a document lacks its `expected` file or the other way round, the header disagrees with it (`id`, `type`, `date`, `participants`), its id or `company` is not the company's, or the user is not a participant;
 - a name is not in the catalog, a commitment id is duplicated or not `<document id>-cN` (numbers may skip), `who`/`to_whom` is not a participant, `project` is not one of the document's, or a mention is not a commitment of an earlier document;
+- `demo_questions.json` is not a list of 3 to 5 non-empty texts;
 - a question of `questions.jsonl` lacks a field, its `acceptance` is not Q1 to Q5, an answer names a commitment that does not exist, or its `after_held_out` document is not held out;
 - a bank's published answer changed (`docs/QUESTION_BANKS.md`).
 

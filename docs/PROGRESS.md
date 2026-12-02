@@ -2,27 +2,26 @@
 
 ## Next
 
-Key path: an English demo in the README, with the whole app usable in English (chat page included). Items 1–5 only; everything after enriches it and does not block it.
+Key path: an English demo in the README, with the whole app usable in English (chat page included). Items 1–4 only; everything after enriches it and does not block it.
 
-1. #60 — Make the chat page understandable to a first-time visitor, in English (the page language follows `APP_LANGUAGE`; the example questions are those of `docs/demo/answers.md`; may be split, see the issue)
-2. #64 — Make the English company the default and move the README to it (`APP_LANGUAGE` and compose included, see the comment)
-3. #52 — Screenshots of the demo in the README (with the Claude answers of `docs/demo/answers.md`, labeled as such; the issue body still says API model and depends on #40 and #43, which no longer holds)
-4. #69 — Audit the whole codebase before tagging v0
-5. #53 — Tag v0
+1. #64 — Make the English company the default and move the README to it (`APP_LANGUAGE` and compose included, see the comment)
+2. #52 — Screenshots of the demo in the README (with the Claude answers of `docs/demo/answers.md`, labeled as such; the issue body still says API model and depends on #40 and #43, which no longer holds)
+3. #69 — Audit the whole codebase before tagging v0
+4. #53 — Tag v0
 
 Enrichment, in this order:
 
-6. #55 — Bind the published port to localhost only
-7. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
-8. #43 — Try the real backends with an API key
-9. #49 — Connecting an LLM provider as a one-line change
-10. #50 — Show in the page whether the LLM is configured and reachable
-11. #56 — Make the app's log messages visible: LLM failures and startup
-12. #59 — Audit the first-run path for errors of every kind
-13. #47 — Test the documented setup on another machine and person
-14. #39 — Decide what comes after V0
+5. #55 — Bind the published port to localhost only
+6. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
+7. #43 — Try the real backends with an API key
+8. #49 — Connecting an LLM provider as a one-line change
+9. #50 — Show in the page whether the LLM is configured and reachable
+10. #56 — Make the app's log messages visible: LLM failures and startup
+11. #59 — Audit the first-run path for errors of every kind
+12. #47 — Test the documented setup on another machine and person
+13. #39 — Decide what comes after V0
 
-Synced at: c8b251a
+Synced at: b666eee
 
 This file is filled in with each /close-feature.
 
@@ -139,35 +138,6 @@ Older entries are in [PROGRESS_ARCHIVE.md](PROGRESS_ARCHIVE.md); both files are 
 **Tests:** none new; 271 tests pass. The page was used by hand in a browser: notice, questions 1 to 4, and a second look at the answers after the change of headings.
 
 **Issues:** closed #37. Opened #45 (date first in each line of the answer, with the weekday) and #46 (decide whether the chat prompt includes the org chart); the relative dates of the extractor went as a comment on #26.
-
-## 2026-11-13 — The sample loads a saved real extraction instead of the `expected` files
-
-**Purpose:** work on #58. The sample company took its commitments from `data/lamanija/expected/`, the answer key of the dataset, which no real use has: the demo showed an idealized answer. The real extraction (Claude, manual flow, 2026-10-09) existed only on the developer's machine, in git-ignored folders.
-
-**Input:** the three answer files `responses/batch-01..03.json` (git-ignored), and the catalog and documents of `data/lamanija/`.
-
-**Output:** `data/lamanija/extracted/20261009-claudemanual.json` (24 documents, 72 commitments), `app/extraction/saved.py` (the reader and the choice of file), `scripts/operate/save_extraction.py` (writes the file), `COMMITMENTS_SOURCE=saved` as the default next to `extraction`, `GET /sample` with a `saved_extraction` (id, model, date) that the chat page shows, and the `Dockerfile` copying `extracted/`. `ExpectedCommitmentsReader` is removed.
-
-**Logic:**
-1. `save_extraction.py` merges the answer files and checks every document with the same function that checks a live answer (`parse_items`, against the company's catalog). It writes nothing if an item fails, a document has no answer or the id exists. The file keeps what the model said, with names.
-2. At startup `create_app` calls `prepare_sample` when a sample company is set. It asks `find_saved_extraction` for the file (the newest by name) and builds a `SavedExtractionReader`, which checks the header and, for each document that `load_dataset` loads, gives its items to `parse_items`: names become catalog ids and the commitments get their ids (`<document id>-cN`, by order). The reader goes where an LLM extractor went. See "A saved extraction is a JSON file of names, in `data/<company>/extracted/`" and "The sample's commitments come from a saved real extraction, and `expected` leaves the app".
-3. The file is read on every start, even if the store already holds the sample, because the page needs its id, model and date. `COMMITMENTS_SOURCE=extraction` goes through the same code as before.
-4. The image only carries what loading the sample needs, so `extracted/` replaced `expected/` in it.
-
-**Important assumptions:**
-- The header is checked at load: the id inside must be the file name, `company` must be the company's id in `company.json`, and `date` must be `YYYY-MM-DD`. A file that fails stops the start naming the file. My choice, not discussed beforehand.
-- Because the file is read on every start, a broken file stops the app even when the database already holds the sample.
-- Commitment ids come from the order of the valid items, so `lamanija-0001-c2` can be a different commitment than the `expected` file's `c2` when the extractor missed one. Nothing in the app depends on that: evaluations pair by people and due date.
-- `model` is free text (`Claude (manual flow)`) and is what the page shows; the model part of the id (`claudemanual`) is separate and written by hand when the file is made.
-- The `expected` files stay in the dataset: the evaluation scripts, the banks and `check_dataset.py` read them.
-- The inner format has no hash of the documents' text: the `expected` files already have it (see the decision on the format). — Resolved 2026-11-29: the `expected` files no longer carry a hash either (see "No text hash in the dataset: git is the record of edited texts").
-- Not touched: `responses/`, `kalia.db` and `runs/` stay git-ignored and on the developer's machine; ordering `runs/` and its names is not part of this work.
-
-**Location:** `app/extraction/saved.py`, `app/ingestion/sample.py`, `app/config.py`, `app/main.py`, `app/static/chat.html`, `scripts/operate/save_extraction.py`, `data/lamanija/extracted/`, `Dockerfile`, `.env.example`, `README.md`, `docs/DATASET.md`. Commits `5af8d0e`, `c37f07b`, `4a3e029`.
-
-**Tests:** 295 tests pass. `tests/test_saved_extraction.py` is new (11 tests: names to ids, an unknown name, a document that is not in the file, the shipped file without problems, no file, the newest of several, header errors, a broken file); the two tests of the removed reader were replaced by these, and `tests/test_sample.py` now checks the `saved` source and the `/sample` fields. The Docker smoke test passed after the change to the loader; it was not run again after the last edit, which only changed how the file is picked. The GitHub CI was not run (it needs a push).
-
-**Issues:** closed #58. Opened #67 (a settings panel in the chat page for the LLM and extraction options, after V0).
 
 ## 2026-11-29 — Globex Games, the English sample company
 
@@ -306,3 +276,35 @@ Older entries are in [PROGRESS_ARCHIVE.md](PROGRESS_ARCHIVE.md); both files are 
 **Tests:** none added; nothing in `app/` changed except the example of the extraction prompt.
 
 **Issues:** closed #54; #72 and #71, opened in this unit, closed too (#72 is a known limitation of the local model; #71's boss part is the smallest case of #46). Opened #71 and #72.
+
+## 2026-12-02 — The chat page in English and Spanish, with the company panel
+
+**Purpose:** #60: make the chat page usable in English as well as Spanish, and understandable to a first-time visitor: what KALIA does, who the user is, what to ask, and the company the sample is about.
+
+**Input:** `APP_LANGUAGE` (`es`, `en`); the loaded sample company (`data/<company>/`: `company.json`, `people.jsonl`, `projects.jsonl`, its documents and saved extraction); the stored catalog and documents.
+
+**Output:**
+- The chat page (`app/static/chat.html`) has no fixed text. At the top: the title, a "Company" button and a "!" button; under them, a line on what KALIA does and a highlighted box with who the user is ("You are Frank Grimes, Producer at Globex Games."). With the chat empty, the company's example questions, which send themselves with a click.
+- The company panel: description, the user, a people table with "Reports to" and the user's row highlighted, a note that the chat does not answer who reports to whom, the projects, and the documents grouped by type, each showing its text when opened.
+- `app/static/locales/en.json`, `es.json`; `GET /page-texts`, `GET /company`, `GET /documents/<id>`; `/sample` carries `demo_questions`.
+- `data/globex/demo_questions.json`, `data/lamanija/demo_questions.json`, their format in `docs/DATASET.md` and their check in `check_dataset.py`.
+- Decisions: "The chat page's texts are one JSON file per language, asked for with `GET /page-texts`" and "The company panel reads the store through `GET /company` and `GET /documents/<id>`".
+
+**Logic:**
+1. The page loads empty and asks `GET /page-texts`; the server answers with the language of `APP_LANGUAGE` and its texts, and the page fills them in and enables the form. Texts with values (the user, the model) have `{name}` slots the page fills.
+2. In parallel it asks `GET /company` (the user box and, when opened, the panel) and `/sample` (whether a sample is loaded, its example questions, which model made its commitments).
+3. The panel reads the store, not the dataset files; a document's text is asked for only when it is opened.
+4. The "!" shows one line: "Preloaded extraction, made with <model>." when the commitments come from the saved file, "Extracted at startup with <model>." with `COMMITMENTS_SOURCE=extraction`. The model is the `model` field of the saved file's header, edited in both files to drop "(subagent)" and "(manual flow)".
+
+**Important assumptions:**
+- The example questions belong to the company, not to the language: they name its people. They live in a file per company and reach the page through `/sample`; `docs/demo/answers.md` points to Globex's file instead of copying them. A company may have none, and then the page shows none.
+- Under an answer the page shows nothing else: the block of sources that #60's body asked for was dropped. Only when the LLM fails (`degraded`) the related commitments are listed, as before.
+- The note on the extraction is behind the "!" and names only the model; the company, the date and the number of failed documents are not on the page (the log says how many failed).
+- 3 to 5 example questions, hidden after the first question; the document groups are in a fixed order (meetings, emails, chats); the user is found in the catalog by name, which is what the store keeps; the form stays disabled until the texts arrive, and stays so with no notice if they never do.
+- La Manija's model label is "Claude": the repo does not record which version made that extraction.
+
+**Location:** `app/static/chat.html`, `app/static/locales/`, `app/main.py`, `app/ingestion/sample.py`, `data/*/demo_questions.json`, `data/*/extracted/` (the `model` field), `scripts/dataset/check_dataset.py`, `scripts/operate/save_extraction.py` (help text), `scripts/quality/checks/smoke_test.py`, `smoke_test_docker.py`, `Dockerfile` (copies `lamanija`'s `demo_questions.json`), `README.md`, `docs/DATASET.md`, `docs/demo/answers.md`. Commits `3aa6595`, `0682382`, `b666eee`.
+
+**Tests:** `tests/test_answering.py` (both languages have the same keys; `/page-texts` answers the language of the app) and `tests/test_sample.py` (`/sample` carries the example questions; `/company` describes the sample, with the user and the managers, and is empty without one; `/documents/<id>` gives the text, 404 for an unknown id). Both smoke tests check the new endpoints. What the page does on a click has no test (#73): it was walked once with headless Chrome over six cases (English, Spanish, no company, extraction at startup, LLM down, server error), all as expected.
+
+**Issues:** closed #60. Opened #73.

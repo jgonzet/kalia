@@ -4,6 +4,19 @@ Real choices between alternatives, newest at the top. This file is also filled i
 
 Superseded decisions are in [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md); this file keeps the ones still in force.
 
+## The company panel reads the store through `GET /company` and `GET /documents/<id>`
+Date: 2026-12-02
+Chose: the page's company panel asks `GET /company` (company, user, people with their manager, projects, documents without text) and `GET /documents/<id>` (one document with its text, when it is opened). Both read what the store holds, so documents sent to `POST /documents` show up too.
+Rejected: one response with every text (24 documents sent to open a panel); reading the dataset files (the panel would show the sample, not what the chat answers from).
+Why: every stored document becomes readable by whoever reaches the port, as the app has no authentication; binding the port to localhost is #55.
+Source: issue #60, commit b666eee.
+
+## The chat page's texts are one JSON file per language, asked for with `GET /page-texts`
+Date: 2026-12-02
+Chose: `app/static/locales/<language>.json`, the same keys in each, `{name}` slots for values; the page asks `GET /page-texts`, which answers the language of `APP_LANGUAGE` and its texts, and fills them in. A test checks that every language has the same keys.
+Rejected: the server writing the texts into the HTML before sending it (switching language from the page, #65, would mean reloading it); tables in Python like the answering texts (they are read by the page's script, not by the server).
+Source: issue #60, commit b666eee.
+
 ## The app is not tuned to the local model; the target is a capable model behind an API
 Date: 2026-12-02
 Chose: the answers the local model (`qwen2.5:14b`) gets wrong are a known limitation, not work; the demo shows answers from Claude Sonnet 5.5, labeled as such (`docs/demo/answers.md`), until the API backend is tried (#43).
