@@ -131,6 +131,7 @@ def test_sample_endpoint_says_where_the_commitments_came_from(settings: Settings
     assert saved == {
         "loaded": True,
         "company": "La Manija Games",
+        "demo_questions": json.loads((COMPANY / "demo_questions.json").read_text(encoding="utf-8")),
         "commitments_source": "saved",
         "llm_model": None,
         "failed_documents": 0,
@@ -144,6 +145,26 @@ def test_sample_endpoint_says_where_the_commitments_came_from(settings: Settings
 def test_sample_endpoint_says_so_when_there_is_no_sample(tmp_path: Path) -> None:
     plain = Settings(llm_backend="fake", db_path=str(tmp_path / "p.db"))
     assert TestClient(create_app(plain)).get("/sample").json()["loaded"] is False
+
+
+def test_company_endpoint_describes_the_loaded_sample(settings: Settings) -> None:
+    app_client = TestClient(create_app(settings))
+    body = app_client.get("/company").json()
+    people = [json.loads(line) for line in (COMPANY / "people.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert body["name"] == "La Manija Games" and body["user"]["name"] == "Lalo Landa"
+    assert len(body["people"]) == len(people) and len(body["documents"]) == sample_documents()
+    names = {p["id"]: p["name"] for p in people}
+    boss = next(p for p in people if p["reports_to"])
+    assert {"name": boss["name"], "role": boss["role"], "area": boss["area"], "reports_to": names[boss["reports_to"]]} in body["people"]
+    first = body["documents"][0]
+    assert app_client.get(f"/documents/{first['id']}").json()["text"]
+    assert app_client.get("/documents/no-such-document").status_code == 404
+
+
+def test_company_endpoint_is_empty_without_a_sample(tmp_path: Path) -> None:
+    plain = Settings(llm_backend="fake", db_path=str(tmp_path / "p.db"))
+    body = TestClient(create_app(plain)).get("/company").json()
+    assert body == {"name": None, "description": None, "user": None, "people": [], "projects": [], "documents": []}
 
 
 def test_prepare_sample_rejects_a_company_in_another_language(settings: Settings, store: SqliteStore) -> None:

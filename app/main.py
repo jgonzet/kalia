@@ -1,17 +1,18 @@
 """Web app entry point. Run with `uvicorn app.main:create_app --factory`."""
 
 import datetime as dt
+import json
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, StringConstraints
 
 from app.answering import Answerer
 from app.answering.llm_answerer import LLMAnswerer
 from app.answering.retrieval import RuleRetriever
-from app.config import LLM_TASKS, Settings
+from app.config import LANGUAGES, LLM_TASKS, Language, Settings
 from app.extraction import CommitmentExtractor
 from app.extraction.llm_extractor import LLMExtractor
 from app.extraction.run import extract_and_store
@@ -23,6 +24,7 @@ from app.storage import Store
 from app.storage.sqlite import SqliteStore
 
 _CHAT_PAGE = Path(__file__).resolve().parent / "static" / "chat.html"
+_PAGE_LOCALES = Path(__file__).resolve().parent / "static" / "locales"  # one `<language>.json` per language, same keys in each
 MAX_QUESTION_CHARS = 1000
 
 
@@ -44,10 +46,60 @@ class SampleResponse(BaseModel):
 
     loaded: bool
     company: str | None = None
+    demo_questions: list[str] = []  # example questions the page offers; empty when the company has none
     commitments_source: str | None = None
     llm_model: str | None = None  # only when the commitments were extracted by the LLM
     failed_documents: int = 0  # documents whose extraction failed when the sample was loaded
     saved_extraction: SavedExtractionResponse | None = None  # only when the commitments come from a saved extraction
+
+
+class PersonOut(BaseModel):
+    name: str
+    role: str
+    area: str
+    reports_to: str | None  # the manager's name
+
+
+class ProjectOut(BaseModel):
+    name: str
+    description: str
+
+
+class DocumentSummary(BaseModel):
+    """A document as listed in the company panel, without its text."""
+
+    id: str
+    type: DocumentType
+    date: dt.date
+    participants: list[str]
+
+
+class CompanyResponse(BaseModel):
+    """What the page's company panel shows: the loaded company, its people, projects and documents."""
+
+    name: str | None  # None when no sample company was loaded
+    description: str | None
+    user: PersonOut | None  # None when the store has no catalog
+    people: list[PersonOut]
+    projects: list[ProjectOut]
+    documents: list[DocumentSummary]  # oldest first
+
+
+class DocumentOut(DocumentSummary):
+    text: str
+
+
+class PageTextsResponse(BaseModel):
+    """The texts the chat page shows, in the language of the app."""
+
+    language: Language
+    texts: dict[str, str]  # by key; a text may hold `{name}` slots that the page fills in
+
+
+def load_page_texts(language: Language) -> dict[str, str]:
+    """Read the chat page's texts of one language from `app/static/locales/<language>.json`."""
+    texts: dict[str, str] = json.loads((_PAGE_LOCALES / f"{language}.json").read_text(encoding="utf-8"))
+    return texts
 
 
 class DocumentIn(BaseModel):
@@ -119,6 +171,8 @@ def create_app(
             context_tokens=settings.llm_for("answerer").context_tokens, language=settings.language,
         )
 
+    page_texts = {language: load_page_texts(language) for language in LANGUAGES}
+
     app = FastAPI(title="KALIA")
     app.state.settings = settings
     app.state.llms = llms
@@ -137,6 +191,7 @@ def create_app(
         return SampleResponse(
             loaded=True,
             company=sample.company,
+            demo_questions=list(sample.demo_questions),
             commitments_source=sample.commitments_source,
             llm_model=model,
             failed_documents=sample.failed_documents,
@@ -145,6 +200,41 @@ def create_app(
             )
             if sample.saved_extraction
             else None,
+        )
+
+    @app.get("/page-texts")
+    def get_page_texts() -> PageTextsResponse:
+        """Give the chat page its texts, in the language the app is set to (`APP_LANGUAGE`)."""
+        return PageTextsResponse(language=settings.language, texts=page_texts[settings.language])
+
+    @app.get("/company")
+    def company_info() -> CompanyResponse:
+        """Describe the company the store holds, for the page's company panel; empty lists when nothing is loaded."""
+        catalog = store.load_catalog()
+        names = {p.id: p.name for p in catalog.people} if catalog else {}
+        people = [
+            PersonOut(name=p.name, role=p.role, area=p.area, reports_to=names.get(p.reports_to) if p.reports_to else None)
+            for p in (catalog.people if catalog else ())
+        ]
+        user = next((p for p in people if p.name == catalog.user), None) if catalog else None  # the catalog names its user
+        documents = sorted(store.list_documents(), key=lambda d: (d.date, d.id))
+        return CompanyResponse(
+            name=sample.company if sample else None,
+            description=sample.description if sample else None,
+            user=user,
+            people=people,
+            projects=[ProjectOut(name=p.name, description=p.description) for p in (catalog.projects if catalog else ())],
+            documents=[DocumentSummary(id=d.id, type=d.type, date=d.date, participants=list(d.participants)) for d in documents],
+        )
+
+    @app.get("/documents/{document_id}")
+    def get_document(document_id: str) -> DocumentOut:
+        """One stored document with its text, for the company panel."""
+        document = store.get_document(document_id)
+        if document is None:
+            raise HTTPException(status_code=404, detail="document not found")
+        return DocumentOut(
+            id=document.id, type=document.type, date=document.date, participants=list(document.participants), text=document.text
         )
 
     @app.post("/documents")

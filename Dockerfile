@@ -17,7 +17,7 @@ COPY app ./app
 COPY scripts/operate/check_llm.py ./scripts/operate/check_llm.py
 
 # Only what loading the sample company needs: no story, question banks or org chart.
-COPY data/lamanija/company.json data/lamanija/people.jsonl data/lamanija/projects.jsonl ./data/lamanija/
+COPY data/lamanija/company.json data/lamanija/people.jsonl data/lamanija/projects.jsonl data/lamanija/demo_questions.json ./data/lamanija/
 COPY data/lamanija/documents ./data/lamanija/documents
 COPY data/lamanija/extracted ./data/lamanija/extracted
 

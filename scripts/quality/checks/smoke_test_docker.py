@@ -20,6 +20,7 @@ PROJECT = "kalia-smoke"
 STARTUP_TIMEOUT_SECONDS = 60.0
 SAMPLE = json.loads((ROOT / "data" / "lamanija" / "company.json").read_text(encoding="utf-8"))
 SAMPLE_REFERENCE_DATE = date.fromisoformat(SAMPLE["reference_date"])
+DEMO_QUESTIONS = json.loads((ROOT / "data" / "lamanija" / "demo_questions.json").read_text(encoding="utf-8"))
 SAVED = json.loads(next((ROOT / "data" / "lamanija" / "extracted").glob("*.json")).read_text(encoding="utf-8"))
 
 # Merged over compose.yaml: a free port, the fake LLM, and no `.env` so the machine's own settings do not leak in.
@@ -70,6 +71,7 @@ def check_sample(base_url: str) -> None:
     assert sample == {
         "loaded": True,
         "company": SAMPLE["name"],
+        "demo_questions": DEMO_QUESTIONS,
         "commitments_source": "saved",
         "llm_model": None,
         "failed_documents": 0,

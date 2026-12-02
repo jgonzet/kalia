@@ -1,11 +1,19 @@
 <!doctype html>
-<html lang="es">
+<html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KALIA</title>
 <style>
   body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+  header { display: flex; align-items: center; gap: .5rem; }
+  header h1 { margin: 0; flex: 1; }
+  #tagline { color: #666; font-size: .9rem; margin: .25rem 0 1.25rem; }
+  .header-button { background: none; border: 1px solid #ccc; border-radius: .375rem; padding: .3rem .6rem; cursor: pointer; font-size: .9rem; }
+  #note-button { border-radius: 50%; width: 1.75rem; height: 1.75rem; padding: 0; font-weight: bold; color: #8a6d00; border-color: #e0c860; }
+  #user { background: #eef4ff; border: 1px solid #c9d8f5; border-radius: .5rem; padding: .6rem .9rem; margin: 0 0 1.25rem; font-weight: 600; }
+  tr.me td { background: #eef4ff; font-weight: 600; }
+  #note { background: #fffbe6; border: 1px solid #f0e2a0; padding: .4rem .6rem; border-radius: .375rem; font-size: .85rem; margin: -.75rem 0 1rem; }
   #log { display: flex; flex-direction: column; gap: .75rem; margin-bottom: 1rem; }
   .q { align-self: flex-end; background: #e8f0fe; padding: .5rem .75rem; border-radius: .5rem; }
   .a { background: #f4f4f4; padding: .5rem .75rem; border-radius: .5rem; }
@@ -14,65 +22,142 @@
   .a h3:first-child { margin-top: 0; }
   .a p { margin: 0; min-height: 1em; }
   .a ul { margin: .5rem 0 0; padding-left: 1.25rem; }
-  #sample { background: #fffbe6; border: 1px solid #f0e2a0; padding: .5rem .75rem; border-radius: .5rem; margin-bottom: 1rem; font-size: .9rem; }
   form { display: flex; gap: .5rem; }
   input { flex: 1; padding: .5rem; }
+  #examples { margin-top: .75rem; font-size: .9rem; color: #666; }
+  #examples button { display: block; margin: .35rem 0 0; background: none; border: 1px solid #d0d7e2; border-radius: 1rem; padding: .3rem .75rem; cursor: pointer; text-align: left; font-size: .9rem; color: #1a4fa0; }
+  dialog { width: min(48rem, 92vw); max-height: 85vh; border: 1px solid #ccc; border-radius: .5rem; padding: 1.5rem 2rem; line-height: 1.5; }
+  dialog::backdrop { background: rgba(0, 0, 0, .3); }
+  dialog header { margin-bottom: .75rem; }
+  dialog h2 { margin: 0; flex: 1; font-size: 1.4rem; }
+  dialog h3 { font-size: 1.15rem; margin: 2rem 0 .75rem; padding-bottom: .3rem; border-bottom: 1px solid #e5e5e5; }
+  dialog p { margin: .4rem 0; font-size: .95rem; }
+  .project { margin: .6rem 0; font-size: .9rem; }
+  .project strong { font-weight: 600; }
+  .muted { color: #666; font-size: .85rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+  th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #eee; }
+  details { margin: .4rem 0; }
+  summary { cursor: pointer; }
+  .documents details details { margin-left: 1rem; font-size: .85rem; }
+  .documents pre { white-space: pre-wrap; font-family: inherit; background: #f7f7f7; padding: .5rem; border-radius: .375rem; }
 </style>
 </head>
 <body>
-<h1>KALIA</h1>
-<div id="sample" hidden></div>
+<header>
+  <h1>KALIA</h1>
+  <button id="company-button" class="header-button" type="button" hidden></button>
+  <button id="note-button" class="header-button" type="button" hidden>!</button>
+</header>
+<p id="tagline"></p>
+<div id="note" hidden></div>
+<p id="user" hidden></p>
 <div id="log"></div>
 <form id="form">
-  <input id="question" autocomplete="off" maxlength="1000" placeholder="Preguntá por los compromisos..." required>
-  <button>Enviar</button>
+  <input id="question" autocomplete="off" maxlength="1000" required disabled>
+  <button disabled></button>
 </form>
+<div id="examples" hidden></div>
+<dialog id="company">
+  <header>
+    <h2 id="company-name"></h2>
+    <button id="close-button" class="header-button" type="button"></button>
+  </header>
+  <div id="company-body"></div>
+</dialog>
 <script>
 const log = document.getElementById("log");
 const input = document.getElementById("question");
 const button = document.querySelector("#form button");
+const examples = document.getElementById("examples");
 
-function add(className, text) {
-  const div = document.createElement("div");
-  div.className = className;
-  div.textContent = text;
-  log.appendChild(div);
-  return div;
+// The loaded company, asked once: the page says who the user is and the company panel shows the rest.
+const companyRequest = fetch("/company").then((r) => {
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+});
+
+// The texts of the page come from the server, in the language of the app; the form stays disabled until they arrive.
+let texts = {};
+
+// The text of `key`, with its `{name}` slots filled from `values`.
+function format(key, values = {}) {
+  return texts[key].replace(/\{(\w+)\}/g, (slot, name) => values[name] ?? slot);
 }
 
-// Show the "## title" lines as headings and keep every other line as written; the text is never parsed as HTML.
+// A new element with its text set; text is never parsed as HTML.
+function element(tag, text = "", className = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function add(className, text) {
+  return log.appendChild(element("div", text, className));
+}
+
+// Show the "## title" lines as headings and keep every other line as written.
 function renderAnswer(box, text) {
   box.textContent = "";
   for (const line of text.split("\n")) {
     const heading = line.match(/^#{1,6}\s+(.*)/);
-    const element = document.createElement(heading ? "h3" : "p");
-    element.textContent = heading ? heading[1] : line;
-    box.appendChild(element);
+    box.appendChild(element(heading ? "h3" : "p", heading ? heading[1] : line));
   }
 }
 
-// Say clearly when the data is a sample and where its commitments came from, so nobody reads them as a measure of the extraction.
-fetch("/sample").then((r) => r.json()).then((s) => {
-  if (!s.loaded) return;
-  let how = "vienen de una extracción guardada";
-  if (s.saved_extraction) {
-    how = `vienen de una extracción ya hecha con ${s.saved_extraction.model} el ${s.saved_extraction.date}, con sus errores; no se extrajeron ahora`;
-  }
-  if (s.commitments_source === "extraction") {
-    how = s.failed_documents
-      ? `se intentaron extraer al arrancar con tu LLM (${s.llm_model}), pero falló en ${s.failed_documents} documentos, que quedaron sin compromisos`
-      : `se extrajeron al arrancar con tu LLM (${s.llm_model})`;
-  }
-  const box = document.getElementById("sample");
-  box.textContent = `Datos de ejemplo (${s.company}). Los compromisos ${how}.`;
-  box.hidden = false;
-}).catch(() => {});  // without the notice the page still works
+// The "!" button tells, for whoever wants to know, which model extracted the commitments being shown.
+function showDataNote(s) {
+  const model = s.saved_extraction ? s.saved_extraction.model : s.llm_model;
+  if (!model) return;
+  const note = document.getElementById("note");
+  note.textContent = format(s.saved_extraction ? "data_note_saved" : "data_note_extracted", { model });
+  const noteButton = document.getElementById("note-button");
+  noteButton.title = texts.data_note_button;
+  noteButton.setAttribute("aria-label", texts.data_note_button);
+  noteButton.addEventListener("click", () => { note.hidden = !note.hidden; });
+  noteButton.hidden = false;
+}
 
-document.getElementById("form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const question = input.value.trim();
-  if (!question) return;
-  input.value = "";
+// Example questions that send themselves with a click, shown until the first question is asked.
+function showExamples(questions) {
+  if (!questions.length) return;
+  examples.appendChild(element("div", texts.examples_heading));
+  for (const question of questions) {
+    const chip = examples.appendChild(element("button", question));
+    chip.type = "button";
+    chip.addEventListener("click", () => ask(question));
+  }
+  examples.hidden = false;
+}
+
+fetch("/page-texts").then((r) => r.json()).then((page) => {
+  texts = page.texts;
+  document.documentElement.lang = page.language;
+  document.getElementById("tagline").textContent = texts.tagline;
+  input.placeholder = texts.question_placeholder;
+  button.textContent = texts.send_button;
+  const companyButton = document.getElementById("company-button");
+  companyButton.textContent = texts.company_button;
+  companyButton.hidden = false;
+  document.getElementById("close-button").textContent = texts.close_button;
+  input.disabled = button.disabled = false;
+  input.focus();
+  companyRequest.then((company) => {
+    if (!company.user) return;
+    const user = document.getElementById("user");
+    user.textContent = format(company.name ? "you_are_at" : "you_are", { ...company.user, company: company.name });
+    user.hidden = false;
+  }).catch(() => {});  // without it the chat still works
+  fetch("/sample").then((r) => r.json()).then((s) => {
+    if (!s.loaded) return;
+    showDataNote(s);
+    showExamples(s.demo_questions);
+  }).catch(() => {});  // without the note and the examples the chat still works
+});
+
+async function ask(question) {
+  examples.hidden = true;
   add("q", question);
   const box = add("a", "...");
   input.disabled = button.disabled = true;  // one question at a time: the model can take a while
@@ -85,24 +170,102 @@ document.getElementById("form").addEventListener("submit", async (event) => {
     if (!response.ok) throw new Error(response.status);
     const data = await response.json();
     renderAnswer(box, data.answer);
-    if (data.degraded) {
+    if (data.degraded) {  // the LLM failed: the answer says so, and the related commitments are listed instead
       box.classList.add("degraded");
-      const list = document.createElement("ul");
+      const list = box.appendChild(element("ul"));
       for (const c of data.commitments) {
-        const item = document.createElement("li");
-        item.textContent = `${c.who} → ${c.to_whom}: ${c.what}` + (c.due ? ` (${c.due})` : "");
-        list.appendChild(item);
+        list.appendChild(element("li", `${c.who} → ${c.to_whom}: ${c.what}` + (c.due ? ` (${c.due})` : "")));
       }
-      box.appendChild(list);
     }
   } catch (error) {
-    box.textContent = "No pude contactar al servidor.";
+    box.textContent = format("server_unreachable");
     box.classList.add("degraded");
   } finally {
     input.disabled = button.disabled = false;
     input.focus();
   }
+}
+
+document.getElementById("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const question = input.value.trim();
+  if (!question) return;
+  input.value = "";
+  ask(question);
 });
+
+// The company panel: who the user is, the people, the projects and the documents, read when it is first opened.
+const dialog = document.getElementById("company");
+let companyLoaded = false;
+
+document.getElementById("company-button").addEventListener("click", async () => {
+  dialog.showModal();
+  if (companyLoaded) return;
+  const body = document.getElementById("company-body");
+  try {
+    const company = await companyRequest;
+    renderCompany(company, body);
+    companyLoaded = true;
+  } catch (error) {
+    body.textContent = format("server_unreachable");
+  }
+});
+document.getElementById("close-button").addEventListener("click", () => dialog.close());
+
+function renderCompany(company, body) {
+  document.getElementById("company-name").textContent = company.name ?? "";
+  if (!company.people.length && !company.documents.length) {
+    body.appendChild(element("p", texts.no_company));
+    return;
+  }
+  if (company.description) body.appendChild(element("p", company.description));
+  if (company.user) body.appendChild(element("p", format("you_are", company.user)));
+
+  body.appendChild(element("h3", texts.people_heading));
+  const table = body.appendChild(element("table"));
+  const head = table.appendChild(element("tr"));
+  for (const key of ["column_name", "column_role", "column_area", "column_reports_to"]) head.appendChild(element("th", texts[key]));
+  for (const person of company.people) {
+    const row = table.appendChild(element("tr", "", person.name === company.user?.name ? "me" : ""));
+    for (const value of [person.name, person.role, person.area, person.reports_to ?? ""]) row.appendChild(element("td", value));
+  }
+  body.appendChild(element("p", texts.hierarchy_note, "muted"));
+
+  if (company.projects.length) {
+    body.appendChild(element("h3", texts.projects_heading));
+    for (const project of company.projects) {
+      const line = body.appendChild(element("p", "", "project"));
+      line.appendChild(element("strong", project.name));
+      line.append(` — ${project.description}`);
+    }
+  }
+
+  // Documents grouped by type, closed; each one shows its text when opened.
+  body.appendChild(element("h3", texts.documents_heading));
+  const documents = body.appendChild(element("div", "", "documents"));
+  for (const type of ["meeting", "email", "chat"]) {
+    const ofType = company.documents.filter((d) => d.type === type);
+    if (!ofType.length) continue;
+    const group = documents.appendChild(element("details"));
+    group.appendChild(element("summary", `${texts[`document_type_${type}`]} (${ofType.length})`));
+    for (const doc of ofType) {
+      const item = group.appendChild(element("details"));
+      item.appendChild(element("summary", `${doc.date} · ${doc.participants.join(", ")}`));
+      item.addEventListener("toggle", async () => {
+        if (!item.open || item.dataset.loaded) return;
+        item.dataset.loaded = "yes";
+        try {
+          const response = await fetch(`/documents/${encodeURIComponent(doc.id)}`);
+          if (!response.ok) throw new Error(response.status);
+          const full = await response.json();
+          item.appendChild(element("pre", full.text));
+        } catch (error) {
+          item.appendChild(element("p", texts.document_unavailable, "muted"));
+        }
+      });
+    }
+  }
+}
 </script>
 </body>
 </html>

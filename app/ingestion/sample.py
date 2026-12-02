@@ -1,5 +1,6 @@
 """The sample company the app loads at startup, so a person who just started it has something to ask about."""
 
+import json
 import logging
 from dataclasses import dataclass, replace
 from datetime import date
@@ -19,6 +20,8 @@ class SampleInfo:
 
     company: str
     commitments_source: CommitmentsSource
+    description: str = ""
+    demo_questions: tuple[str, ...] = ()  # from the optional `demo_questions.json`; empty when the company has none
     failed_documents: int = 0  # documents whose extraction failed in this start; 0 when nothing was loaded now
     saved_extraction: SavedExtractionInfo | None = None  # which saved extraction the commitments come from; None with a live extraction
 
@@ -77,4 +80,13 @@ def prepare_sample(settings: Settings, store: Store, extractor: CommitmentExtrac
         )
     if settings.reference_date is None:
         settings = replace(settings, reference_date=date.fromisoformat(company["reference_date"]))
-    return settings, SampleInfo(company["name"], settings.commitments_source, failed, saved.info if saved else None)
+    demo_path = company_dir / "demo_questions.json"
+    demo_questions = tuple(json.loads(demo_path.read_text(encoding="utf-8"))) if demo_path.is_file() else ()
+    return settings, SampleInfo(
+        company["name"],
+        settings.commitments_source,
+        description=company["description"],
+        demo_questions=demo_questions,
+        failed_documents=failed,
+        saved_extraction=saved.info if saved else None,
+    )

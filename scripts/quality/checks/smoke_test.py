@@ -149,12 +149,14 @@ class FailingLLM:
 
 
 def check_chat(base_url: str, db_path: str) -> None:
-    """Check that the running service answers /chat and serves the page, and that /chat degrades when the LLM fails."""
+    """Check that the running service answers /chat and serves the page and its texts, and that /chat degrades when the LLM fails."""
     answer = httpx.post(f"{base_url}/chat", json={"question": "¿Qué compromisos tengo?"}, timeout=10.0)
     data = answer.json()
     assert answer.status_code == 200 and data["answer"] == "fake response" and data["degraded"] is False, answer.text
     assert data["commitments"], "the chat returned no commitments from the loaded database"
     assert "<form" in httpx.get(f"{base_url}/", timeout=5.0).text, "chat page was not served"
+    assert httpx.get(f"{base_url}/page-texts", timeout=5.0).json()["texts"], "the chat page gets no texts"
+    assert httpx.get(f"{base_url}/company", timeout=5.0).status_code == 200, "the company panel gets no data"
     assert httpx.get(f"{base_url}/sample", timeout=5.0).json()["loaded"] is False, "the service claims to hold a sample"
 
     store = SqliteStore(db_path, OWNER_ID)  # the failing LLM cannot be injected into the running service

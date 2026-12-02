@@ -9,9 +9,9 @@ from app.answering.llm_answerer import DEGRADED_TEXT, DEGRADED_TEXTS, TOO_LONG_T
 from app.answering.ordering import DUE_STATES, due_state, group_by_project
 from app.answering.prompt import NO_PROJECT, build_prompt
 from app.answering.retrieval import RuleRetriever
-from app.config import Settings
+from app.config import LANGUAGES, Language, Settings
 from app.llm import LLMError
-from app.main import MAX_QUESTION_CHARS, create_app
+from app.main import MAX_QUESTION_CHARS, create_app, load_page_texts
 from app.models import Catalog, Commitment, Person, Project
 from app.storage.sqlite import SqliteStore
 
@@ -353,7 +353,19 @@ class TestChatEndpoint:
     def test_the_chat_page_is_served_and_posts_to_chat(self, store: SqliteStore) -> None:
         page = client(store, StubLLM()).get("/")
         assert page.status_code == 200
-        assert "<form" in page.text and "/chat" in page.text
+        assert "<form" in page.text and "/chat" in page.text and "/page-texts" in page.text
+
+
+class TestPageTexts:
+    def test_every_language_has_the_same_texts(self) -> None:
+        keys = {language: set(load_page_texts(language)) for language in LANGUAGES}
+        assert all(k == keys["es"] for k in keys.values()), keys
+
+    @pytest.mark.parametrize("language", LANGUAGES)
+    def test_the_page_gets_the_texts_of_the_app_language(self, store: SqliteStore, language: Language) -> None:
+        settings = Settings(llm_backend="fake", reference_date=TODAY, language=language)
+        body = TestClient(create_app(settings=settings, llm=StubLLM(), store=store)).get("/page-texts").json()
+        assert body == {"language": language, "texts": load_page_texts(language)}
 
 
 class TestChatQuestionLimits:
