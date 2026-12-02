@@ -22,7 +22,7 @@ Rules:
 Answer with only a JSON list, with no other text. Each item has exactly the keys who, to_whom, what, due and project. If the document has no commitments, answer [].
 
 Example of one item:
-{"who": "Ana Pérez", "to_whom": "Luis Gómez", "what": "Send the budget", "due": "2026-03-13", "project": null}
+{"who": "Lenny Leonard", "to_whom": "Frank Grimes", "what": "Send the budget", "due": "2026-03-13", "project": null}
 
 Document (id $document_id, type $document_type, date $document_date, participants: $participants):
 
