@@ -4,6 +4,12 @@ Real choices between alternatives, newest at the top. This file is also filled i
 
 Superseded decisions are in [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md); this file keeps the ones still in force.
 
+## The answering prompt, its states and its fallback texts are picked with `APP_LANGUAGE`
+Date: 2026-12-01
+Chose: one prompt file per language (`answer_question.md` in Spanish, `answer_question.en.md` in English) and one table per language for the states of a due date, the words the app writes into the prompt and the fallback texts, all read with `Settings.language`, as the retrieval rules are. The Spanish prompt is unchanged.
+Rejected: choosing by the language of the question (a Spanish question to the English company would get the Spanish prompt over English lines); one prompt for both languages (it changes the Spanish one that already works, and only the Spanish one is measured, #68); internal English states translated when the line is built (the model reads and copies the state into the answer, so each language needs its own word anyway).
+Source: issue #63, commit ad74e18.
+
 ## The language of the app is the `APP_LANGUAGE` setting
 Date: 2026-12-01
 Chose: `APP_LANGUAGE` (`es` or `en`, default `es`) is read once into `Settings.language` and handed to the retrievers: one language at a time, picked before the app starts. The `language` of `company.json` stays as a fact about the company that the dataset check still requires.
