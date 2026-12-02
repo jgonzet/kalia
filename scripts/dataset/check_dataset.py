@@ -137,6 +137,17 @@ def check_questions(path: Path, commitments: set[str], held_out: set[str], error
             errors.append(f"question {qid}: after_held_out document {after.get('document')!r} is not in held_out")
 
 
+def check_demo_questions(path: Path, errors: list[str]) -> None:
+    """Check the optional `demo_questions.json`: a list of 3 to 5 non-empty texts."""
+    if not path.is_file():
+        return
+    questions = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(questions, list) or not 3 <= len(questions) <= 5:
+        errors.append("demo_questions.json: not a list of 3 to 5 questions")
+    elif not all(isinstance(q, str) and q.strip() for q in questions):
+        errors.append("demo_questions.json: a question is empty or not a text")
+
+
 def check_company(company_dir: Path, allow_pending: bool) -> tuple[list[str], list[str]]:
     """Run every check for one company; return the error and warning messages."""
     errors: list[str] = []
@@ -203,6 +214,7 @@ def check_company(company_dir: Path, allow_pending: bool) -> tuple[list[str], li
             if c["due_text"] and c["due_text"].lower() not in body.lower():
                 warnings.append(f"{c['id']}: due_text {c['due_text']!r} not found in the text")
     check_questions(company_dir / "questions.jsonl", seen_commitments, held_out, errors)
+    check_demo_questions(company_dir / "demo_questions.json", errors)
     errors += [f"retrieval bank: {problem}" for problem in check_company_bank(company_dir)]
     errors += [f"chat bank: {problem}" for problem in check_company_chat_bank(company_dir)]
     return errors, warnings
