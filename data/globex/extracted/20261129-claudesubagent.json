@@ -1,7 +1,7 @@
 {
   "id": "20261129-claudesubagent",
   "company": "globex",
-  "model": "Claude Sonnet 5.5 (subagent)",
+  "model": "Claude Sonnet 5.5",
   "date": "2026-11-29",
   "documents": {
     "globex-0001": [

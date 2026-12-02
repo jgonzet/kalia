@@ -1,7 +1,7 @@
 """Turn the answer files of a manual extraction into a saved extraction of a company, to ship with the repo.
 
     uv run scripts/operate/save_extraction.py lamanija responses/batch-*.json \
-        --model "Claude (manual flow)" --slug claudemanual --date 2026-10-09
+        --model "Claude" --slug claudemanual --date 2026-10-09
 
 It writes `data/<company>/extracted/<YYYYMMDD>-<slug>.json` (format and naming in docs/DATASET.md). Every answer is checked
 as the app checks a live extraction; nothing is written if one fails, if a document has no answer, or if the id exists.
@@ -61,7 +61,7 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("company", help="folder name under data/")
     parser.add_argument("responses", type=Path, nargs="+", help="answer files of the manual extraction")
-    parser.add_argument("--model", required=True, help='model or flow as the chat page shows it, e.g. "Claude (manual flow)"')
+    parser.add_argument("--model", required=True, help='model or flow as the chat page shows it, e.g. "Claude Sonnet 5.5"')
     parser.add_argument("--slug", required=True, help="the model part of the id: lowercase letters and digits, plus -N if repeated that day, e.g. claudemanual")
     parser.add_argument("--date", required=True, type=date.fromisoformat, help="day the extraction was made (YYYY-MM-DD)")
     args = parser.parse_args(argv)
