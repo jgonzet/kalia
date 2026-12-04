@@ -51,6 +51,25 @@ def test_an_item_with_an_unknown_name_is_left_out_and_logged(tmp_path: Path, cap
     assert FILE_ID in caplog.text and "Nobody Known" in caplog.text
 
 
+@pytest.mark.parametrize(
+    "bad",
+    [{"who": ["Milhouse Van Houten"]}, {"to_whom": {"name": "Frank Grimes"}}, {"project": ["Canyonero"]}, {"due": 20260916}],
+)
+def test_an_item_with_a_value_of_the_wrong_type_is_left_out_and_logged(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture, bad: dict[str, object]
+) -> None:
+    """A list, an object or a number where the contract asks for text is a broken item, not a crash of the load."""
+    source = DatasetSource(COMPANY)
+    path = tmp_path / f"{FILE_ID}.json"
+    content = {"id": FILE_ID, "company": "globex", "model": "Test flow", "date": "2026-10-09"}
+    path.write_text(json.dumps(content | {"documents": {"globex-0001": [ITEM | bad, ITEM]}}), encoding="utf-8")
+    reader = SavedExtractionReader(path, "globex", OWNER)
+    with caplog.at_level(logging.WARNING):
+        commitments = reader.extract(source.document("globex-0001"), source.catalog())
+    assert [c.id for c in commitments] == ["globex-0001-c1"]
+    assert "item 1" in caplog.text and "left out" in caplog.text
+
+
 def test_a_document_that_is_not_in_the_file_gets_no_commitments(tmp_path: Path) -> None:
     reader = SavedExtractionReader(write_saved(tmp_path, {}), "globex", OWNER)
     document = Document("not-in-the-file", "email", date(2026, 1, 1), ("A",), "hi")

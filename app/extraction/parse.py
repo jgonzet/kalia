@@ -80,15 +80,17 @@ def parse_items(items: object, document: Document, catalog: Catalog, owner_id: s
 def _check_item(item: dict[str, object], people: dict[str, str], projects: dict[str, str]) -> str | None:
     """Return why an item breaks the contract, or None if it is valid."""
     for key in ("who", "to_whom"):
-        if item[key] not in people:
+        if not isinstance(item[key], str) or item[key] not in people:
             return f"{key} {item[key]!r} is not in the catalog"
     if not isinstance(item["what"], str) or not item["what"].strip():
         return "what is empty"
-    if item["project"] is not None and item["project"] not in projects:
+    if item["project"] is not None and (not isinstance(item["project"], str) or item["project"] not in projects):
         return f"project {item['project']!r} is not in the catalog"
     if item["due"] is not None:
+        if not isinstance(item["due"], str):
+            return f"due {item['due']!r} is not a YYYY-MM-DD date"
         try:
-            date.fromisoformat(str(item["due"]))
+            date.fromisoformat(item["due"])
         except ValueError:
             return f"due {item['due']!r} is not a YYYY-MM-DD date"
     return None
