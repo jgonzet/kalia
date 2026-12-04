@@ -8,18 +8,18 @@ V0 is the first slice, and it runs locally for a single user on a synthetic data
 
 ## Example
 
-A question to the chat with the sample company loaded (`qwen2.5:14b` on Ollama, 2026-11-27; the sample's data and questions are in Spanish):
+A question to the chat with the sample company loaded, answered by Claude Sonnet 5.5:
 
-> ¿Qué compromisos tengo con Edna, en ambos sentidos, y para cuándo?
+> What commitments do I have with Edna, in both directions, and when are they due?
 
 ```text
-## Turrokiller
-- Lalo Landa -> Edna Krabappel: mandar la lista de pendientes de gameplay de la demo, 2026-09-16 (atrasado)
-- Lalo Landa -> Edna Krabappel: armar una build de prueba con las cuatro torres, 2026-09-18 (atrasado)
-- Edna Krabappel -> Lalo Landa: pulir los controles de torres de la demo, 2026-10-23 (pendiente)
+Whacking Day
+- Frank Grimes -> Edna Krabappel: send the list of pending gameplay items of the demo, 2026-09-16 (overdue)
+- Edna Krabappel -> Frank Grimes: put together a test build with the four towers, 2026-09-18 (overdue)
+- Edna Krabappel -> Frank Grimes: polish the tower controls of the demo, 2026-10-23 (pending)
 ```
 
-Lalo Landa is the user of the sample. The answer is not flawless: the second line has its direction inverted (the stored commitment is Edna's), which is the kind of error described in "Known limitations".
+Frank Grimes is the user of the sample.
 
 ## How it works
 
@@ -79,7 +79,7 @@ Nothing stays on your machine except the image. `docker compose down` removes th
 
 ### The sample company
 
-When the database does not hold the sample yet, the app loads a sample company by itself: La Manija Games, a fictional game studio, with its people and projects and 24 of its 25 documents (the 25th is kept out on purpose, for tests). Its commitments come from an extraction that a real model made once and that is saved in the repo (`data/lamanija/extracted/`: today Claude, through the manual flow, 2026-10-09), so nothing is extracted at startup and no LLM is needed to load it. It is a real extraction, so it has the errors of that model (see the reference numbers in "Evaluate the extraction"). The "!" button at the top of the chat page says which model made it. Asking questions does need Ollama or another LLM.
+When the database does not hold the sample yet, the app loads a sample company by itself: Globex Games, a fictional game studio, in English, with its people and projects and 24 of its 25 documents (the 25th is kept out on purpose, for tests). Its commitments come from an extraction that a real model made once and that is saved in the repo (`data/globex/extracted/`: Claude Sonnet 5.5, 2026-11-29), so nothing is extracted at startup and no LLM is needed to load it. It is a real extraction, so it has the errors of that model (see the reference numbers in "Evaluate the extraction"). The "!" button at the top of the chat page says which model made it. Asking questions does need Ollama or another LLM.
 
 "Today" for the sample is `REFERENCE_DATE` if you set it, otherwise 2026-10-12 (the sample's own date), otherwise the system date. Documents you send are read against that same date.
 
@@ -97,7 +97,7 @@ The app does not count tokens or money yet; measuring it is issue #42.
 
 ### Send a document of your own
 
-The page has no form for this yet. Send the document to `POST /documents`; it is stored and its commitments are extracted with the LLM you configured. The participants should be people of the sample catalog, written as in `data/lamanija/people.jsonl`: a commitment whose people the catalog does not know is discarded.
+The page has no form for this yet. Send the document to `POST /documents`; it is stored and its commitments are extracted with the LLM you configured. The participants should be people of the sample catalog, written as in `data/globex/people.jsonl`: a commitment whose people the catalog does not know is discarded.
 
 ```bash
 curl -X POST http://localhost:8000/documents \
@@ -116,14 +116,14 @@ curl -X POST http://localhost:8000/documents \
 ## Known limitations
 
 - `POST /documents` extracts commitments only with a real LLM backend (not the fake one). With the fake one, or if the call fails, the document is stored and the response says `extracted: false`.
-- The Docker image carries only the files needed to load the sample company (`data/lamanija/`: catalog, documents and saved extraction), not the question banks or the scripts (except `scripts/operate/check_llm.py`). The evaluation and loading scripts run on the host.
+- The Docker image carries only the files needed to load the two sample companies (`data/globex/` and `data/lamanija/`: catalog, documents, demo questions and saved extraction), not the question banks or the scripts (except `scripts/operate/check_llm.py`). The evaluation and loading scripts run on the host.
 - The database inside Docker is deleted with the container (`docker compose down`): nothing you send is kept between runs. Outside Docker, `DB_PATH` is a file that stays.
 - Only Ollama has been tried against a real model. The `anthropic` and `openai_compatible` backends have not been tried with a real API key.
 - Single user, no authentication.
-- Content is synthetic. The default sample is in Spanish; a second one, Globex Games, has the same commitments in English, with its own names and tone. To try it set `SAMPLE_COMPANY=globex` and `APP_LANGUAGE=en` together: the app does not start if the two disagree. The retrieval rules, the answering prompt and the chat page follow `APP_LANGUAGE`; the page cannot switch language by itself. The answer is in the language of the question, not of the company: a Spanish question to the English company gets a Spanish answer built from English lines.
-- Commitments have no status: all extracted commitments are treated as open. The chat marks each one as `atrasado` (its due date is before "today"), `pendiente` or `sin fecha`, computed by the code; `atrasado` only says the date passed, not that nothing was done.
+- Content is synthetic. The default sample is in English; a second one, La Manija Games, has the same commitments in Spanish, with its own names and tone. To try it set `SAMPLE_COMPANY=lamanija` and `APP_LANGUAGE=es` together: the app does not start if the two disagree. That check runs only when the app loads the sample itself; a company loaded by hand (`scripts/operate/load_dataset.py`) is not checked, so set `APP_LANGUAGE` to its language or the questions are read in the wrong one. The retrieval rules, the answering prompt and the chat page follow `APP_LANGUAGE`; the page cannot switch language by itself. The answer is in the language of the question, not of the company: a Spanish question to the English company gets a Spanish answer built from English lines.
+- Commitments have no status: all extracted commitments are treated as open. The chat marks each one as `overdue` (its due date is before "today"), `pending` or with no date (`atrasado`, `pendiente`, `sin fecha` in Spanish), computed by the code; `overdue` only says the date passed, not that nothing was done.
 - Extraction with a local model finds about half of the commitments (see "Evaluate the extraction"): it skips some documents altogether, writes a short name ("Burns") where the catalog has the full one, so that commitment is discarded, and gets the relative dates wrong more than half of the time. What the chat can answer starts from there (#26).
-- The chat is only as good as its model. With `qwen2.5:14b` it says about two thirds of the commitments a question needs (365 to 384 of 564 in four runs of the chat bank, 2026-10-19), adds some that were noise, and sometimes inverts the direction of a line or changes a person. It does worst on the whole list ("¿Cómo viene todo?") and on "mi jefe". On the English company it keeps mostly the commitments that involve the user: "What commitments are due this week?" gets 3 or 4 of 15, and questions about another person between half and three quarters of what they need (2026-12-02). Given the same prompts, Claude Sonnet 5.5 (through Claude Code subagents, not the app's API backend) named all of them, so the gap is the local model's, not the retrieval's or the prompt's (#72). It cannot answer questions about the hierarchy ("¿quién es el jefe de mi jefe?"): the prompt carries the commitments, not the org chart. The page shows the `##` headings of an answer as titles but any other Markdown (`**`) appears raw. The answering prompt has one version per language, chosen with `APP_LANGUAGE` (`app/prompts/answer_question.md` in Spanish, `answer_question.en.md` in English); only the Spanish one has numbers from the chat bank, the English one was read by hand (#68). The extraction prompt is in English. Numbers per category: "Evaluate the chat".
+- The chat is only as good as its model. With `qwen2.5:14b` it says about two thirds of the commitments a question needs (365 to 384 of 564 in four runs of the chat bank, 2026-10-19), adds some that were noise, and sometimes inverts the direction of a line or changes a person. It does worst on the whole list ("¿Cómo viene todo?") and on "mi jefe". On the English company it keeps mostly the commitments that involve the user: "What commitments are due this week?" gets 3 or 4 of 15, and questions about another person between half and three quarters of what they need (2026-12-02). Given the same prompts, Claude Sonnet 5.5 named all of them, so the gap is the local model's, not the retrieval's or the prompt's (#72). It cannot answer questions about the hierarchy ("¿quién es el jefe de mi jefe?"): the prompt carries the commitments, not the org chart. The page shows the `##` headings of an answer as titles but any other Markdown (`**`) appears raw. The answering prompt has one version per language, chosen with `APP_LANGUAGE` (`app/prompts/answer_question.md` in Spanish, `answer_question.en.md` in English); only the Spanish one has numbers from the chat bank, the English one was read by hand (#68). The extraction prompt is in English. Numbers per category: "Evaluate the chat".
 - With a local model, the time to answer depends on how much the model writes. Measured on 2026-10-21 (RTX 4080 Laptop 12 GB, `qwen2.5:14b`): the median answer took 4 seconds and 9 of 10 took under 13, but a question that brings every commitment ("¿Cómo viene todo?") took from 13 to 72 seconds. Each attempt waits at most 120 seconds by default (`LLM_TIMEOUT_SECONDS`); on a slower machine, or without a GPU, long questions can reach it and come back `degraded`, so raise it there. How it was measured: `docs/MEASUREMENTS.md`; to measure your own machine: `uv run scripts/quality/evals/measure_latency.py`.
 - The chat bank (`docs/QUESTION_BANKS.md`) measures how the LLM filters and words a list of at most a few dozen commitments on one synthetic dataset, judging the answers with rules. It does not measure questions that need the org chart, the size of a real list, instructions hidden in a document or what the extraction misses, so a good result there does not mean the chat is tested.
 - With Ollama the app asks for a context window of `LLM_CONTEXT_TOKENS` (default 10240, what `qwen2.5:14b` needs to run entirely on a 12 GB GPU) and does not send the LLM a prompt that is estimated not to fit: it answers like when the LLM fails (`degraded`) with a text that says the question brings too many commitments, and the list. The estimate is the length in characters divided by 3 with a 5% margin, not a count with the model's tokenizer, and the room the answer itself needs is not reserved. With `openai_compatible` and `anthropic` there is no check unless `LLM_CONTEXT_TOKENS` is set, as the app cannot make that server use a window (a prompt the API rejects comes back as a failed LLM call, `degraded`). A question that brings every commitment ("¿Qué prometí?" with 72) is about 3900 tokens today (#27).
@@ -144,7 +144,9 @@ Tools for checking and measuring the project. None of them is part of the app.
 - Smoke test (fake LLM, needs no Ollama, also what CI runs): `uv run scripts/quality/checks/smoke_test.py`
 - Docker smoke test (starts the container with the fake LLM, checks the sample is loaded and removes everything; needs Docker, also what CI runs): `uv run scripts/quality/checks/smoke_test_docker.py`
 - Unit tests: `uv run pytest`
-- Dataset and retrieval checks (the CI runs both): `uv run scripts/dataset/check_dataset.py` and `uv run scripts/quality/evals/evaluate_retrieval.py lamanija --strict --no-log`
+- Dataset and retrieval checks (the CI runs both): `uv run scripts/dataset/check_dataset.py` and `uv run scripts/quality/evals/evaluate_retrieval.py --strict --no-log`
+
+Without a company on the command line, the scripts act on the active companies of `data/companies.jsonl` (`docs/DATASET.md`); today both are active, so a script that works on one company asks you to name it.
 - Manual check against the real LLM: `docker compose run --rm app python scripts/operate/check_llm.py`
 - Read the chat's answers to the questions of a company, to try a prompt or pick demo questions (not a measurement; needs the LLM of `.env`): `uv run scripts/quality/checks/try_questions.py globex --repeat 2`
 - How long the chat takes with your LLM and your machine: `uv run scripts/quality/evals/measure_latency.py` (prints a report in the format of `docs/MEASUREMENTS.md`)
@@ -155,7 +157,7 @@ Environment variables are listed in `.env.example` (settings) and `.env.secrets.
 
 ### Load the synthetic dataset
 
-Inside Docker the app does this by itself (see "The sample company"). Outside Docker, `uv run scripts/operate/load_dataset.py lamanija` stores the catalog and every document except the held-out one in the SQLite file (`DB_PATH`), without commitments. A further document is added with `POST /documents`.
+Inside Docker the app does this by itself (see "The sample company"). Outside Docker, `uv run scripts/operate/load_dataset.py globex` stores the catalog and every document except the held-out one in the SQLite file (`DB_PATH`), without commitments. A further document is added with `POST /documents`.
 
 ### Extract commitments with an external Claude session
 
@@ -168,7 +170,7 @@ Besides the LLM the app is configured with, the commitments of the stored docume
 
 `import` validates the answers, reports problems and stores the valid commitments (importing again replaces them). `uv run scripts/operate/manual_extraction.py status` says where the process stands and which command comes next.
 
-To keep an extraction with the repo so the sample loads it, `uv run scripts/operate/save_extraction.py lamanija responses/batch-*.json --model "Claude" --slug claudemanual --date 2026-10-09` writes `data/lamanija/extracted/20261009-claudemanual.json` (naming and format in `docs/DATASET.md`). It checks the answers first and writes nothing if one fails.
+To keep an extraction with the repo so the sample loads it, `uv run scripts/operate/save_extraction.py globex responses/batch-*.json --model "Claude" --slug claudemanual --date 2026-10-09` writes `data/globex/extracted/20261009-claudemanual.json` (naming and format in `docs/DATASET.md`). It checks the answers first and writes nothing if one fails.
 
 ### Evaluate the extraction
 
@@ -196,11 +198,11 @@ With the local models the chat starts from about half of the commitments (see "K
 
 ### Evaluate the retrieval
 
-`scripts/quality/evals/evaluate_retrieval.py` measures how well the retrieval picks the commitments a question needs. Like the extraction evaluation, it is a development tool, not part of the app. Run it with `uv run scripts/quality/evals/evaluate_retrieval.py lamanija`; `--suite bank` or `--suite acceptance` measures only one of the two sets of questions:
+`scripts/quality/evals/evaluate_retrieval.py` measures how well the retrieval picks the commitments a question needs. Like the extraction evaluation, it is a development tool, not part of the app. Run it with `uv run scripts/quality/evals/evaluate_retrieval.py globex`; `--suite bank` or `--suite acceptance` measures only one of the two sets of questions:
 - the **retrieval bank** (`data/<company>/retrieval_bank.jsonl`): many questions grouped by the angle they probe (`docs/QUESTION_BANKS.md`, with how to add questions).
 - the **acceptance questions** (`questions.jsonl`): the five questions of the V0 definition of done.
 
-It works on a temporary database built from the `expected` files, so an extraction error cannot count against the retrieval. It prints counts only, per category and in total: expected, retrieved, missing and extra (recall and precision over summed counts), and then the questions that differ. A question that changes once the held-out document is ingested is measured before and after. "Missing" is what the LLM can no longer recover; "extra" is what it has to discard. The unit tests in `tests/test_retrieval.py` cover the rules themselves, with small made-up data. `uv run scripts/dataset/retrieval_bank.py lamanija --check` verifies that the bank still agrees with the `expected` files (`scripts/dataset/check_dataset.py` does it too).
+It works on a temporary database built from the `expected` files, so an extraction error cannot count against the retrieval. It prints counts only, per category and in total: expected, retrieved, missing and extra (recall and precision over summed counts), and then the questions that differ. A question that changes once the held-out document is ingested is measured before and after. "Missing" is what the LLM can no longer recover; "extra" is what it has to discard. The unit tests in `tests/test_retrieval.py` cover the rules themselves, with small made-up data. `uv run scripts/dataset/retrieval_bank.py globex --check` verifies that the bank still agrees with the `expected` files (`scripts/dataset/check_dataset.py` does it too).
 
 #### Check that the bank notices a broken rule
 
@@ -215,10 +217,10 @@ Each run is appended to `runs/metrics.jsonl` (git-ignored) with the commit (`*` 
 
 ### Evaluate the chat
 
-`scripts/quality/evals/evaluate_chat.py` measures what the LLM of the chat does with a list of commitments that is already chosen, with a real LLM. It is a development tool, not part of the app, and it is how a model or a prompt of the chat is compared: the answering prompt is `app/prompts/answer_question.md`, the model is the answerer's (`ANSWERER_LLM_MODEL` if set, else `LLM_MODEL`). The retrieval has its own measurement ("Evaluate the retrieval") and the two together are issue #21.
+`scripts/quality/evals/evaluate_chat.py` measures what the LLM of the chat does with a list of commitments that is already chosen, with a real LLM. It is a development tool, not part of the app, and it is how a model or a prompt of the chat is compared: the answering prompt is the one of the company's language (`app/prompts/answer_question.md` in Spanish, `answer_question.en.md` in English), the model is the answerer's (`ANSWERER_LLM_MODEL` if set, else `LLM_MODEL`). The retrieval has its own measurement ("Evaluate the retrieval") and the two together are issue #21.
 
 1. Have the LLM of the answerer reachable (Ollama running with the model, or the key of an API set in `.env.secrets`). No database is needed: the commitments come from the `expected` files of the dataset.
-2. `uv run scripts/quality/evals/evaluate_chat.py lamanija`. Useful options: `--model`, `--prompt <file>` to try instructions that are not the app's, `--category` and `--question <text>` to run part of the bank, `--show` to read each answer with what was wrong in it, `--out <file>` for the full results in JSON, `--no-log`.
+2. `uv run scripts/quality/evals/evaluate_chat.py lamanija` (only `lamanija` has a chat bank; the English one is #68). Useful options: `--model`, `--prompt <file>` to try instructions that are not the app's, `--category` and `--question <text>` to run part of the bank, `--show` to read each answer with what was wrong in it, `--out <file>` for the full results in JSON, `--no-log`.
 
 The questions are those of `data/<company>/chat_bank.jsonl` (`docs/QUESTION_BANKS.md`): each hands the LLM the commitments it needs plus some noise, through the same code the chat runs after it retrieves. Per category and in total it prints counts only: how many commitments were needed, how many the answer says, how many it leaves out (`missing`), how many of the noise it says anyway (`extra`), how many it says with the wrong person or direction (`people`) or the wrong due date (`due`) or with no date, and how many lines look like a commitment nobody gave (`invented`, an upper bound: read them with `--show`). It then lists the questions with something wrong. Three more checks run apart from the bank: the answer when the LLM fails, comes back empty, or the prompt does not fit the context window; the script exits 1 if one fails.
 
@@ -234,7 +236,7 @@ Read the numbers with these limits in mind:
 `scripts/quality/evals/evaluate_ingestion.py` checks acceptance question 5 (`docs/SPEC.md`): after a new document is ingested, does a related question return an answer that reflects it? It is a development tool, not part of the app, and it needs a real LLM for the extractor and for the answerer. It uses the `Q5` questions of `data/<company>/questions.jsonl` and the document they declare in `after_held_out`.
 
 1. Have both LLMs reachable (the extractor's, `EXTRACTOR_LLM_*` if set, else `LLM_*`; the answerer's, `ANSWERER_LLM_*` if set, else `LLM_*`).
-2. `uv run scripts/quality/evals/evaluate_ingestion.py lamanija`. Useful options: `--extractor-model`, `--answerer-model`, `--show` to read each answer before and after, `--no-log`. It takes a few minutes with a local model: it extracts only the documents those questions need (14 of 24) plus the new one.
+2. `uv run scripts/quality/evals/evaluate_ingestion.py globex`. Useful options: `--extractor-model`, `--answerer-model`, `--show` to read each answer before and after, `--no-log`. It takes a few minutes with a local model: it extracts only the documents those questions need (14 of 24) plus the new one.
 
 It runs through the code of the app (`POST /documents`, `POST /chat`) on a temporary database: it loads the base documents, asks each question, ingests the new document and asks again. It measures four stages apart, so a loss or an addition can be placed: the extraction of the new document against its `expected` file, the storage (the commitments of the other documents must not change), the retrieval (how many commitments of the new document the chat retrieves, and that it retrieves none before the ingestion) and the answer (how many of the retrieved ones the answer says, with the wrong people or due date, and how many commitments of other documents it leaves out before and after). A commitment is blamed on the first stage that lost it: one the extractor missed is not counted again as lost in retrieval. The script exits 1 if the ingestion changed the commitments of other documents or the chat retrieved the new document before it was ingested, which are pipeline faults and not model quality.
 

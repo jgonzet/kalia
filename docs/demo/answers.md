@@ -2,7 +2,7 @@
 
 The chat's answer to each demo question over the English sample company (Globex Games, reference date in `data/globex/company.json`). The questions are those of `data/globex/demo_questions.json`, which the chat page offers as examples; section N answers its question N.
 
-Answers from Claude Sonnet 5.5 (`claude-sonnet-5-5`), obtained through Claude Code subagents given the prompts the app builds; not through the app's `anthropic` backend, which has not been tried with an API key yet (#43). With the default local model (`qwen2.5:14b`) questions 1 to 4 get the same commitments; question 5 gets 3 or 4 of the 15 (README, "Known limitations").
+Answers from Claude Sonnet 5.5. With the default local model (`qwen2.5:14b`) questions 1 to 4 get the same commitments; question 5 gets 3 or 4 of the 15 (README, "Known limitations").
 
 ## Question 1
 

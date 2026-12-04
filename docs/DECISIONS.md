@@ -4,6 +4,25 @@ Real choices between alternatives, newest at the top. This file is also filled i
 
 Superseded decisions are in [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md); this file keeps the ones still in force.
 
+## The Docker image sets the sample company; the app does not read the list of companies
+Date: 2026-12-03
+Chose: the `Dockerfile` sets `SAMPLE_COMPANY=globex` and `APP_LANGUAGE=en` and carries both companies, so the other one is a setting away. The Docker smoke test reads the company from the running container and fails if it is not active in `data/companies.jsonl`.
+Rejected: the app loading the first active company of `data/companies.jsonl` (that file says what is checked, not what is shown: activating a company to check it would change the demo, and two active companies leave the choice to the order of the lines); the image carrying only the default company (#65 lets the page switch between them).
+Source: issue #64, commit 6c9970c.
+
+## The answering code takes the language as a required argument
+Date: 2026-12-03
+Chose: `build_prompt`, `LLMAnswerer`, `answer_from_commitments` and `due_state` have no default language, and the Spanish-only shortcuts (`PROMPT_PATH`, `NO_PROJECT`, `DEGRADED_TEXT`, `TOO_LONG_TEXT`) are gone; the evaluation scripts take the language from the company.
+Rejected: defaulting them to `en` like `APP_LANGUAGE` (a caller that forgets the language would get English over Spanish data with no warning, the same trap reversed).
+Why: `evaluate_chat.py` had silently measured the Spanish prompt states on any company.
+Source: issue #64, commit 8a17f78.
+
+## The companies the scripts and the CI act on are listed in `data/companies.jsonl`; both are active
+Date: 2026-12-03
+Chose: a file committed to the repo, one line per company with an `active` flag (format in `docs/DATASET.md`); with no company on the command line, the checks run over every active one and the one-company scripts use the single active one or ask for a name. Both `globex` and `lamanija` are active.
+Rejected: an environment variable (it does not reach the CI); a constant in `app/config.py` (the dataset scripts do not import `app/`); only the English company active, as #64 first proposed (`lamanija` is in the image and will be in the page, #65, and checking it costs seconds of CI and no tokens).
+Source: issue #64, commit 0e00f79.
+
 ## The company panel reads the store through `GET /company` and `GET /documents/<id>`
 Date: 2026-12-02
 Chose: the page's company panel asks `GET /company` (company, user, people with their manager, projects, documents without text) and `GET /documents/<id>` (one document with its text, when it is opened). Both read what the store holds, so documents sent to `POST /documents` show up too.
@@ -35,6 +54,7 @@ Date: 2026-12-01
 Chose: `APP_LANGUAGE` (`es` or `en`, default `es`) is read once into `Settings.language` and handed to the retrievers: one language at a time, picked before the app starts. The `language` of `company.json` stays as a fact about the company that the dataset check still requires.
 Rejected: the language coming from the loaded company (the person picks the language first and the company within it, and the page cannot choose a language that way later, #65); a variable called `LANGUAGE` (many systems set it for gettext and the environment wins over `.env`).
 Source: issue #62, commit 91c92fd.
+Refined 2026-12-03: the default is now `en`, the language of the default company (#64, commit 8a17f78).
 
 ## The retrieval rules read the phrases of one language, the configured one
 Date: 2026-12-01

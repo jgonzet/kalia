@@ -1,6 +1,6 @@
 # Synthetic dataset
 
-Format of the files under `data/<company>/`. The reasons for each choice are in `docs/DECISIONS.md`; the question banks are in `docs/QUESTION_BANKS.md`. If a format changes, change it here first.
+Format of the files under `data/<company>/`, and of `data/companies.jsonl`. The reasons for each choice are in `docs/DECISIONS.md`; the question banks are in `docs/QUESTION_BANKS.md`. If a format changes, change it here first.
 
 ## Files
 
@@ -9,7 +9,7 @@ Format of the files under `data/<company>/`. The reasons for each choice are in 
 | `company.json` | `id`, `name`, `description`, `language` (of the documents and questions: `es`, `en`), `user_id` (person id of the protagonist), `reference_date` (the "today" of the dataset), `held_out` (documents left out of the initial load: one, whose commitments change the answer of a Q2 or Q4 question, for Q5) |
 | `people.jsonl` | one person per line: `id`, `company`, `name`, `role`, `area`, `level` (an integer, 1 the top), `reports_to` (a person id, `null` for the top) |
 | `projects.jsonl` | one project per line: `id`, `company`, `name`, `description`, `status` (free text), `deadline` (`YYYY-MM-DD` or `null`) |
-| `ORGCHART.md` | generated from the repo root by `uv run scripts/dataset/orgchart.py <company>` (without the argument it rewrites `lamanija`'s); never edited by hand |
+| `ORGCHART.md` | generated from the repo root by `uv run scripts/dataset/orgchart.py <company>` (without the argument, the single active company's); never edited by hand |
 | `story.md` | background facts of the company and its projects |
 | `expected/<document id>.json` | the answer key of one document |
 | `documents/<document id>.md` | the texts: a metadata header plus free text |
@@ -20,12 +20,17 @@ Format of the files under `data/<company>/`. The reasons for each choice are in 
 
 Ids carry the company as prefix: `<company>-pNN` people, `<company>-jNN` projects, `<company>-NNNN` documents (unique across companies), `<document id>-cN` commitments.
 
+## `data/companies.jsonl`
+
+One line per company folder: `{"company": "<company>", "active": true|false}`, nothing else (the language is in `company.json`). It lists every company, and the active ones are the working set: what `check_dataset.py`, the CI and the scripts act on when no company is named on the command line, which always wins. A company that is not active is not checked on every change. Edited by hand; the app does not read it (the Docker image sets its own `SAMPLE_COMPANY`, which must be active: the Docker smoke test checks it).
+
 ## Adding a company
 
 A company is a folder `data/<company>/`, `<company>` being the `id` of its `company.json`.
 - The app loads it (`SAMPLE_COMPANY=<company>`) with `company.json`, `people.jsonl`, `projects.jsonl`, `documents/` and, with the default `COMMITMENTS_SOURCE=saved`, one file in `extracted/`.
 - `check_dataset.py` also needs an `expected` file per document.
 - A complete company also has `story.md`, `ORGCHART.md` and `questions.jsonl`; the banks are optional.
+- It gets a line in `data/companies.jsonl`; `check_dataset.py` fails while it has none.
 
 The order of the work is in the project's `CLAUDE.md` ("Synthetic dataset"). The generator writes in the company's `language`; `globex`, the English company, was translated from `lamanija` instead of generated: same commitments, but its own names and tone, not a literal translation.
 
@@ -84,7 +89,8 @@ Claude Code writes the documents inside the repo from `data/generation/`: `base.
 
 ## Checking the dataset
 
-`uv run scripts/dataset/check_dataset.py [company ...]` (standard library only; `--allow-pending` accepts `expected` files without a document yet). It fails when:
+`uv run scripts/dataset/check_dataset.py [company ...]` (standard library only; `--allow-pending` accepts `expected` files without a document yet). Without a company it checks the active ones of `data/companies.jsonl`. It fails when:
+- a folder of `data/` with a `company.json` is not listed in `data/companies.jsonl`;
 - `company.json` has no `language`, its `id` is not the folder name, or its `user_id` or a `held_out` id does not exist;
 - a person or project lacks a field of the table above, its id lacks the company prefix or its `company` differs, a `level` is not an integer, a `reports_to` is not a person, or a `deadline` is not a date or `null`;
 - a document lacks its `expected` file or the other way round, the header disagrees with it (`id`, `type`, `date`, `participants`), its id or `company` is not the company's, or the user is not a participant;
