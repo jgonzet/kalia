@@ -28,7 +28,7 @@ class GitState(TypedDict):
 
 class RunRecord(TypedDict):
     timestamp: str
-    stage: str  # "retrieval", later "extraction" or "chat"
+    stage: str  # "retrieval", "extraction", "chat_bank" or "ingestion": the evaluation that logged it
     git: GitState
     params: dict[str, str | int | float]  # what was tried: retriever, model, prompt hash, dataset, questions version
     metrics: dict[str, float]  # totals of the run
