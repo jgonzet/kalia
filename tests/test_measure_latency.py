@@ -100,6 +100,13 @@ def test_a_failing_llm_gives_degraded_samples_without_tokens() -> None:
     assert samples[0]["answer_tokens"] is None and samples[0]["answer_seconds"] is None
 
 
+def test_a_question_that_does_not_reach_the_llm_reports_no_tokens() -> None:
+    """With the warm-up done, a prompt that does not fit is not sent: the warm-up's tokens must not be reported as its own."""
+    tiny = replace(settings(), llm_context_tokens=50)
+    samples, _ = ml.measure(questions("¿Cómo viene todo?"), tiny, ml._TimedLLM(StatsLLM()), warm_up=True)
+    assert samples[0]["degraded"] is True and samples[0]["answer_tokens"] is None
+
+
 def sample(id: str, seconds: float, tokens: int | None = 50, answer_seconds: float | None = 2.0, degraded: bool = False) -> ml.Sample:
     return ml.Sample(
         id=id, question="?", seconds=seconds, commitments=3, degraded=degraded, prompt_tokens=100 if tokens else None, answer_tokens=tokens, answer_seconds=answer_seconds

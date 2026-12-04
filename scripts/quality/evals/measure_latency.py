@@ -76,18 +76,24 @@ class _TimedLLM:
     def __init__(self, llm: LLMClient) -> None:
         self._llm = llm
         self.seconds = 0.0
+        self._called = False
 
     def complete(self, prompt: str) -> str:
+        self._called = True
         started = time.monotonic()
         try:
             return self._llm.complete(prompt)
         finally:
             self.seconds = time.monotonic() - started
 
+    def start_question(self) -> None:
+        """Forget the last call, so a question that never reaches the LLM (its prompt does not fit) reports no tokens."""
+        self._called = False
+
     @property
     def stats(self) -> dict[str, float | int | str] | None:
-        """What the wrapped client reported about its last call, if it reports anything (Ollama does)."""
-        return getattr(self._llm, "last_stats", None)
+        """What the wrapped client reported about its last call since `start_question`, if it reports anything (Ollama does)."""
+        return getattr(self._llm, "last_stats", None) if self._called else None
 
 
 class _GpuSampler(threading.Thread):
@@ -195,6 +201,7 @@ def measure(
         sampler.start()
         samples: list[Sample] = []
         for n, question in enumerate(questions, 1):
+            llm.start_question()
             started = time.monotonic()
             body = client.post("/chat", json={"question": question["text"]}).json()
             stats = llm.stats
