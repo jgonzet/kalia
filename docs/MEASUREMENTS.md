@@ -6,7 +6,7 @@ depend on the hardware and the model, so they are kept here with both. How good 
 
 ## How to add an entry
 
-1. `uv run scripts/quality/evals/measure_latency.py` (`--help` lists the options). It prints the report in the format below; the LLM it measures is the
+1. `uv run scripts/quality/evals/measure_latency.py lamanija` (`--help` lists the options). It prints the report in the format below; the LLM it measures is the
    answerer's, so set `ANSWERER_LLM_*` or `LLM_*` first.
 2. Paste the report at the end of this file and fill in **Observations**: what the numbers say, what surprised you, what stays open.
 3. Entries go in order, newest at the bottom, and are not rewritten. When something an entry left open is resolved, add a dated

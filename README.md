@@ -149,7 +149,7 @@ Tools for checking and measuring the project. None of them is part of the app.
 Without a company on the command line, the scripts act on the active companies of `data/companies.jsonl` (`docs/DATASET.md`); today both are active, so a script that works on one company asks you to name it.
 - Manual check against the real LLM: `docker compose run --rm app python scripts/operate/check_llm.py`
 - Read the chat's answers to the questions of a company, to try a prompt or pick demo questions (not a measurement; needs the LLM of `.env`): `uv run scripts/quality/checks/try_questions.py globex --repeat 2`
-- How long the chat takes with your LLM and your machine: `uv run scripts/quality/evals/measure_latency.py` (prints a report in the format of `docs/MEASUREMENTS.md`)
+- How long the chat takes with your LLM and your machine: `uv run scripts/quality/evals/measure_latency.py lamanija` (prints a report in the format of `docs/MEASUREMENTS.md`)
 
 ### Configuration
 
