@@ -23,6 +23,7 @@ import httpx
 ROOT = Path(__file__).resolve().parent.parent.parent.parent
 sys.path.insert(0, str(ROOT))  # make `app` and `scripts` importable
 
+from app.answering.retrieval import WEEK_DAYS_AFTER_TODAY  # noqa: E402
 from app.extraction.saved import find_saved_extraction  # noqa: E402
 from scripts.companies import active_companies  # noqa: E402
 
@@ -117,9 +118,9 @@ def check_sample(base_url: str, company: str) -> None:
     assert answer["commitments"], "the chat has no commitments: the sample was not loaded"
     week = httpx.post(f"{base_url}/chat", json={"question": this_week}, timeout=10.0).json()
     reference_date = date.fromisoformat(info["reference_date"])
-    monday = reference_date - timedelta(days=reference_date.weekday())
+    week_end = reference_date + timedelta(days=WEEK_DAYS_AFTER_TODAY)  # the app's "this week": today and the next days
     dues = [date.fromisoformat(c["due"]) for c in week["commitments"] if c["due"]]
-    assert dues and all(monday <= d <= monday + timedelta(days=6) for d in dues), (
+    assert dues and all(reference_date <= d <= week_end for d in dues), (
         f"'this week' did not use the sample's reference date: {dues}"
     )
 
