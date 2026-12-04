@@ -343,6 +343,7 @@ Date: 2026-10-09
 Chose: `ingest_document` in `app/ingestion` is the only way a document enters storage; `POST /documents` calls it, and the dataset loader (`DatasetSource`, `DocumentSource` Protocol) feeds it. Held-out documents are ingested afterwards through the endpoint.
 Rejected: a standalone loader script that writes to the database (a real incoming mail would need a second path, and the script logic would have to be refactored into the app later).
 Source: issue #10, commit 8c43f03.
+Refined 2026-12-03: the `DocumentSource` Protocol was removed as unused (#69); `DatasetSource` feeds `ingest_document` directly.
 
 ## The generator prompt is a versioned file; new versions go above the old ones
 Date: 2026-10-09

@@ -674,3 +674,35 @@ Decisions recorded: "Today is `REFERENCE_DATE`, else the system date" (replaces 
 **Tests:** 295 tests pass; no test was added or changed (none depended on the hash). `check_dataset.py` has no unit tests: each new check was confirmed to fire by breaking a copy of `globex` one rule at a time (11 cases), in a throwaway script. `check_dataset.py` passes for both companies. The app loads `globex` with the default `COMMITMENTS_SOURCE=saved` (73 commitments, reference date 2026-10-12). The GitHub CI was not run (it needs a push).
 
 **Issues:** closed #61.
+
+## 2026-12-01 — The chat answers in English: prompt, states and fallback texts
+
+**Purpose:** work on #63. With `APP_LANGUAGE=en` the retrieval already understood English, but the model still read a Spanish prompt and Spanish states (`atrasado`, `pendiente`, `sin fecha`) and copied them into the answer.
+
+**Input:** `APP_LANGUAGE` (`Settings.language`); the question, the retrieved commitments, the catalog and today's date, as before.
+
+**Output:**
+- `app/prompts/answer_question.en.md`, a near-translation of the Spanish prompt (unchanged); a row in `app/prompts/answer_question.history.md` with what was seen.
+- `DUE_STATES` (`app/answering/ordering.py`) and `TEXTS` (`app/answering/prompt.py`): per language, the three states and the words the app writes around the commitments ("No project", "(none)", "none", "the person asking"). `DEGRADED_TEXTS` and `TOO_LONG_TEXTS` (`app/answering/llm_answerer.py`) do the same for the fallback answers.
+- `build_prompt`, `LLMAnswerer`, `answer_from_commitments` and `due_state` take `language`; `create_app` passes `settings.language`.
+- `scripts/quality/checks/try_questions.py`: asks the questions of a company's `questions.jsonl` (or ones given with `--question`) to the real chat and prints the answers.
+- Tests: `TestLanguages` in `tests/test_answering.py` (states explained in each prompt, no Spanish word nor `$` in the English prompt, fallback in English); 307 pass.
+
+**Logic:**
+1. The language is the app's (see "The answering prompt, its states and its fallback texts are picked with `APP_LANGUAGE`"): the same setting as the retrieval, so the company, the rules and the prompt cannot disagree.
+2. `build_prompt` reads the template of the language (or the file given for a comparison), writes each line with the language's no-date word and state, and substitutes the user, today, the list and the question.
+3. If the LLM fails or the list does not fit, the answer carries the fallback text of the language.
+4. Checked by hand with `try_questions.py globex` and `qwen2.5:14b`: the 11 questions twice and 6 of my own. No Spanish word in an English answer, no degraded run. The retriever brought what each question needs; the model omits commitments as with the Spanish prompt (the week question: 3 or 4 of 15; "Marge": 3 of 7, and 3 and 4 of 7 in Spanish), and "my boss" lists none because the model does not know who the boss is (#46). Not measured with numbers: no English chat bank (#68).
+
+**Important assumptions:**
+- The English file is `answer_question.en.md` and the Spanish one keeps its name, so `evaluate_chat.py` and the README did not change.
+- `build_prompt`, `LLMAnswerer`, `answer_from_commitments` and `due_state` default to `language="es"`, unlike the retrievers, which take it without a default. Nothing breaks today because the app passes it; a caller that forgets it gets Spanish silently (comment in #64).
+- `evaluate_chat.py` does not pass the language, so it measures the Spanish prompt only, and its fixed question is in Spanish (comment in #68).
+- The answer is in the language of the question, not of the company: a Spanish question to the English company gets a Spanish answer built from English lines (README, "Known limitations").
+- `try_questions.py` is a manual aid, not a measurement, and is not in the CI.
+- The text of the chat page and the error messages are not translated: the page is #60; the errors are for the person who runs the app and were English already.
+- Not seen from the code: whether the English prompt does better or worse than the Spanish one on the same questions; only one question was compared (Marge).
+
+**Issues:** closed #63. Opened none.
+
+**Location:** `app/answering/ordering.py`, `app/answering/prompt.py`, `app/answering/llm_answerer.py`, `app/main.py`, `app/prompts/answer_question.en.md`, `app/prompts/answer_question.history.md`, `scripts/quality/checks/try_questions.py`, `.env.example`, `README.md`, `tests/test_answering.py`. Commits `ad74e18`, `7122ff6`.

@@ -2,24 +2,23 @@
 
 ## Next
 
-Key path: an English demo in the README, with the whole app usable in English (chat page included). Items 1–2 only; everything after enriches it and does not block it.
+Key path: an English demo in the README, with the whole app usable in English (chat page included). Item 1 only; everything after enriches it and does not block it.
 
-1. #69 — Audit the whole codebase before tagging v0
-2. #53 — Tag v0
+1. #53 — Tag v0
 
 Enrichment, in this order:
 
-3. #55 — Bind the published port to localhost only
-4. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
-5. #43 — Try the real backends with an API key
-6. #49 — Connecting an LLM provider as a one-line change
-7. #50 — Show in the page whether the LLM is configured and reachable
-8. #56 — Make the app's log messages visible: LLM failures and startup
-9. #59 — Audit the first-run path for errors of every kind
-10. #47 — Test the documented setup on another machine and person
-11. #39 — Decide what comes after V0
+2. #55 — Bind the published port to localhost only
+3. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
+4. #43 — Try the real backends with an API key
+5. #49 — Connecting an LLM provider as a one-line change
+6. #50 — Show in the page whether the LLM is configured and reachable
+7. #56 — Make the app's log messages visible: LLM failures and startup
+8. #59 — Audit the first-run path for errors of every kind
+9. #47 — Test the documented setup on another machine and person
+10. #39 — Decide what comes after V0
 
-Synced at: bdba5a5
+Synced at: 0e0f6e8
 
 This file is filled in with each /close-feature.
 
@@ -172,38 +171,6 @@ Older entries are in [PROGRESS_ARCHIVE.md](PROGRESS_ARCHIVE.md); both files are 
 
 **Location:** `app/answering/retrieval.py`, `app/config.py`, `app/ingestion/sample.py`, `app/main.py`, `.env.example`, `.github/workflows/ci.yml`, `data/globex/retrieval_bank.jsonl`, `scripts/dataset/retrieval_bank_globex.py`, `scripts/quality/evals/evaluate_retrieval.py`, `scripts/quality/checks/check_bank_sensitivity.py`, `docs/QUESTION_BANKS.md`, `README.md`, `tests/test_retrieval.py`, `tests/test_sample.py`, `tests/test_config.py`, `tests/test_answering.py`. Commits `91c92fd`, `1ae2cfa`, `06baaa1`, `60d91ac`.
 
-## 2026-12-01 — The chat answers in English: prompt, states and fallback texts
-
-**Purpose:** work on #63. With `APP_LANGUAGE=en` the retrieval already understood English, but the model still read a Spanish prompt and Spanish states (`atrasado`, `pendiente`, `sin fecha`) and copied them into the answer.
-
-**Input:** `APP_LANGUAGE` (`Settings.language`); the question, the retrieved commitments, the catalog and today's date, as before.
-
-**Output:**
-- `app/prompts/answer_question.en.md`, a near-translation of the Spanish prompt (unchanged); a row in `app/prompts/answer_question.history.md` with what was seen.
-- `DUE_STATES` (`app/answering/ordering.py`) and `TEXTS` (`app/answering/prompt.py`): per language, the three states and the words the app writes around the commitments ("No project", "(none)", "none", "the person asking"). `DEGRADED_TEXTS` and `TOO_LONG_TEXTS` (`app/answering/llm_answerer.py`) do the same for the fallback answers.
-- `build_prompt`, `LLMAnswerer`, `answer_from_commitments` and `due_state` take `language`; `create_app` passes `settings.language`.
-- `scripts/quality/checks/try_questions.py`: asks the questions of a company's `questions.jsonl` (or ones given with `--question`) to the real chat and prints the answers.
-- Tests: `TestLanguages` in `tests/test_answering.py` (states explained in each prompt, no Spanish word nor `$` in the English prompt, fallback in English); 307 pass.
-
-**Logic:**
-1. The language is the app's (see "The answering prompt, its states and its fallback texts are picked with `APP_LANGUAGE`"): the same setting as the retrieval, so the company, the rules and the prompt cannot disagree.
-2. `build_prompt` reads the template of the language (or the file given for a comparison), writes each line with the language's no-date word and state, and substitutes the user, today, the list and the question.
-3. If the LLM fails or the list does not fit, the answer carries the fallback text of the language.
-4. Checked by hand with `try_questions.py globex` and `qwen2.5:14b`: the 11 questions twice and 6 of my own. No Spanish word in an English answer, no degraded run. The retriever brought what each question needs; the model omits commitments as with the Spanish prompt (the week question: 3 or 4 of 15; "Marge": 3 of 7, and 3 and 4 of 7 in Spanish), and "my boss" lists none because the model does not know who the boss is (#46). Not measured with numbers: no English chat bank (#68).
-
-**Important assumptions:**
-- The English file is `answer_question.en.md` and the Spanish one keeps its name, so `evaluate_chat.py` and the README did not change.
-- `build_prompt`, `LLMAnswerer`, `answer_from_commitments` and `due_state` default to `language="es"`, unlike the retrievers, which take it without a default. Nothing breaks today because the app passes it; a caller that forgets it gets Spanish silently (comment in #64).
-- `evaluate_chat.py` does not pass the language, so it measures the Spanish prompt only, and its fixed question is in Spanish (comment in #68).
-- The answer is in the language of the question, not of the company: a Spanish question to the English company gets a Spanish answer built from English lines (README, "Known limitations").
-- `try_questions.py` is a manual aid, not a measurement, and is not in the CI.
-- The text of the chat page and the error messages are not translated: the page is #60; the errors are for the person who runs the app and were English already.
-- Not seen from the code: whether the English prompt does better or worse than the Spanish one on the same questions; only one question was compared (Marge).
-
-**Issues:** closed #63. Opened none.
-
-**Location:** `app/answering/ordering.py`, `app/answering/prompt.py`, `app/answering/llm_answerer.py`, `app/main.py`, `app/prompts/answer_question.en.md`, `app/prompts/answer_question.history.md`, `scripts/quality/checks/try_questions.py`, `.env.example`, `README.md`, `tests/test_answering.py`. Commits `ad74e18`, `7122ff6`.
-
 ## 2026-12-02 — The demo questions, and where the chat's limits come from
 
 **Purpose:** work on #54: choose the questions the English demo shows and try them. Trying them showed that the chat misses commitments, so the work also measured whether the misses come from the app or from the local model.
@@ -304,3 +271,37 @@ Older entries are in [PROGRESS_ARCHIVE.md](PROGRESS_ARCHIVE.md); both files are 
 **Tests:** `tests/test_companies.py` (new: the errors of the file and how a company is resolved); `tests/test_sample.py` (moved to Globex, plus a test that every company of the list loads as the sample in its own language); `tests/test_saved_extraction.py` and `tests/test_evaluate_ingestion.py` moved to Globex; `tests/test_answering.py` passes the language explicitly. 329 tests pass, and every CI command was run on the final state: the dataset check, the judge check, the retrieval check and the smoke test on both companies, and the Docker smoke test. La Manija was also started as the sample by hand in Spanish: it loads its saved extraction and answers "esta semana" as before.
 
 **Issues:** closed #64. Opened #74.
+
+## 2026-12-03 — Audit of the whole codebase before tagging v0
+
+**Purpose:** #69: review `app/`, `scripts/` and `tests/` on purpose, as a reader of the public repo would, instead of piece by piece as each unit closed. Look for bugs, dead or duplicated code, names and docstrings that no longer match, broken conventions, security issues, and user-facing text written outside its per-language table. Every finding is fixed on the spot when it is small, or goes to an issue.
+
+**Input:** the code at `2f2896c`. Criterion agreed before starting: a finding is fixed on the spot if it fits in one commit, needs no design decision and does not change what the app does for the user; anything else goes to an issue.
+
+**Output:**
+- `app/`: an answer of the model with a list, an object or a number where the response contract asks for text crashed the validation (`TypeError`), which failed `POST /documents` and stopped the app at startup with `COMMITMENTS_SOURCE=extraction` or a hand-edited saved extraction; such an item is now left out and logged like any other invalid one. `CompanyInfo` declares `language`. The unused `DocumentSource` Protocol and the Python tutorial comments of `config.py` are gone. No user-facing text was found outside its per-language table.
+- `scripts/`: question versions are compared by number (`v10` after `v9`) in the chat bank and the retrieval evaluation. The Docker smoke test reads the saved extraction the app loads and checks "this week" with the app's range. `measure_latency.py` no longer gives a question that never reached the LLM the tokens of the previous one. Stale docstrings and comments fixed in `evaluate_chat.py` (which also writes "no date" in the company's language), `run_log.py` and `check_dataset.py`; `orgchart.py` reads and writes UTF-8.
+- `tests/`: `test_config.py` no longer depends on the shell (an exported `OWNER_ID` or `<TASK>_LLM_*` failed four of its tests); two duplicated tests removed; `test_evaluate_ingestion.py` typed so it needs no `type: ignore`.
+- README: a known limitation, that changing `SAMPLE_COMPANY` on a database that holds another company mixes both.
+- Findings left for other issues, as comments: #66 (two companies in one database mix: measured, 48 documents and 145 commitments of both), #59 (a raw error for an invalid `REFERENCE_DATE`; the page says "server unreachable" for any failed `/chat` and stays disabled silently if `/page-texts` fails; `check_llm.py` prints a traceback if Ollama's `/api/ps` fails), #40 (`POST /documents` has no limits on id or text), #68 (the chat judge reads Spanish only), #13 (the Ollama and OpenAI-compatible clients have no tests).
+- Decisions: the note "Refined 2026-12-03" on "One ingestion path for every source; the dataset is an adapter".
+
+**Logic:**
+1. Three passes, one folder at a time, in order of how much a reader looks at it and how much can break: `app/`, then `scripts/`, then `tests/`. Each pass listed its findings with a label (fix now, new issue, comment on an existing issue) and was approved before anything changed.
+2. Suspected bugs were confirmed by running them before being listed: the parser crash with a small script, the mixing of two companies by loading both into one database, the shell dependence of `test_config.py` by exporting the variables.
+3. Each fix is its own commit; a fix that changes behaviour comes with a test that fails without it.
+4. Most of what was found in `scripts/` was latent: it holds today only because of the data (every version is `v1`, each company has one saved extraction, both reference dates are a Monday) and would fail the day that changes.
+
+**Important assumptions:**
+- An extracted item with a value of the wrong type is treated like any other item that breaks the response contract: left out and logged, not an error of the whole document ("The response contract is a list of five fields; ids are assigned by the app").
+- Question versions follow the `vN` format of `docs/DATASET.md`; `version_number` in `scripts/dataset/retrieval_bank.py` raises `ValueError` on any other shape.
+- The Docker smoke test checks the app against its own definitions (`find_saved_extraction`, `WEEK_DAYS_AFTER_TODAY`), not against a copy of them, so it tests the container, not the rules.
+- `test_config.py` clears the LLM variables with the same pattern as `test_llm_settings.py`, plus the fixed list of the other variables `Settings.from_env` reads.
+- Not changed on purpose: the `ROOT` and `sys.path` lines at the top of each script (they let a script run by path; removing them means packaging `scripts/`); `check_dataset.py` keeping its own document parser (a checker should not depend on the code it checks); `save_extraction.py` raising on an answer file that is not JSON (a maintainer's tool); the tests reading the real `data/globex` and `data/lamanija` (they check what ships).
+- Not reviewed line by line: the question specifications `scripts/dataset/*_globex.py` and `*_lamanija.py` (data, checked by `check_dataset.py` in CI).
+
+**Location:** `app/extraction/parse.py`, `app/ingestion/dataset.py`, `app/ingestion/__init__.py`, `app/config.py`, `scripts/dataset/` (`retrieval_bank.py`, `chat_bank.py`, `check_dataset.py`, `orgchart.py`), `scripts/quality/checks/smoke_test_docker.py`, `scripts/quality/evals/` (`evaluate_retrieval.py`, `evaluate_chat.py`, `measure_latency.py`), `scripts/quality/run_log.py`, `tests/`, `README.md`. Commits `49dc6c4` to `0e0f6e8` (code and tests) and `0da17c1` (README).
+
+**Tests:** new: wrong-type values in an extracted item (`tests/test_saved_extraction.py`), `v10` against `v9` (`tests/test_chat_bank.py`, `tests/test_evaluate_retrieval.py`), a question that does not reach the LLM reports no tokens (`tests/test_measure_latency.py`); the two behaviour fixes with a test were checked to fail without the fix. Removed: two duplicated tests (one of them parametrized three times). 332 tests pass; the dataset check, the smoke test on both companies and the Docker smoke test pass on the final state.
+
+**Issues:** closed #69. Opened #75.
