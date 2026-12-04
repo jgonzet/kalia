@@ -100,7 +100,7 @@ If something is not necessary for the core flow or for the design constraints ab
 4. The system retrieves the stored commitments relevant to the question.
 5. The LLM generates a response using those commitments.
 6. Each acceptance question above gets a response grounded in the loaded context.
-7. The application runs on another PC following the documented setup.
+7. Deferred to after V0 (2026-12-03, #47): the application runs on another PC following the documented setup.
 
 ## Development rule
 

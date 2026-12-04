@@ -4,6 +4,12 @@ Real choices between alternatives, newest at the top. This file is also filled i
 
 Superseded decisions are in [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md); this file keeps the ones still in force.
 
+## V0 is tagged before it is tested on another PC
+Date: 2026-12-03
+Chose: tag `v0` with points 1–6 of the definition of done in `docs/SPEC.md`; point 7 (runs on another PC) is deferred to #47.
+Rejected: running #47 before the tag (it needs another machine and another person, and nothing else blocks V0).
+Source: issue #53.
+
 ## The Docker image sets the sample company; the app does not read the list of companies
 Date: 2026-12-03
 Chose: the `Dockerfile` sets `SAMPLE_COMPANY=globex` and `APP_LANGUAGE=en` and carries both companies, so the other one is a setting away. The Docker smoke test reads the company from the running container and fails if it is not active in `data/companies.jsonl`.
