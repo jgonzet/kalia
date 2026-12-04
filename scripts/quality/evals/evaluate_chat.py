@@ -1,7 +1,8 @@
 """Measure what the LLM of the chat does with a list of commitments that is already chosen, with a real LLM.
 
 A development tool, not part of the app: real users have no answer key. It is how a model or a prompt of the chat is
-compared (the answering prompt is `app/prompts/answer_question.md`, the model is the answerer's: `ANSWERER_LLM_MODEL` if set, else `LLM_MODEL`). See README ("Evaluate the chat").
+compared (the answering prompt is the one of the company's language, `app/prompts/answer_question.md` in Spanish and
+`answer_question.en.md` in English; the model is the answerer's: `ANSWERER_LLM_MODEL` if set, else `LLM_MODEL`). See README ("Evaluate the chat").
 
     uv run scripts/quality/evals/evaluate_chat.py lamanija                                  the whole chat bank, with the model in the environment
     uv run scripts/quality/evals/evaluate_chat.py lamanija --model llama3.1
@@ -43,6 +44,7 @@ sys.path.insert(0, str(ROOT))  # make `app` and `scripts` importable
 from scripts.quality import run_log  # noqa: E402
 from app.answering import Answer  # noqa: E402
 from app.answering.llm_answerer import DEGRADED_TEXTS, TOO_LONG_TEXTS, answer_from_commitments  # noqa: E402
+from app.answering.ordering import DUE_STATES  # noqa: E402
 from app.answering.prompt import TEXTS  # noqa: E402
 from app.config import Language, Settings  # noqa: E402
 from app.ingestion.dataset import DatasetSource  # noqa: E402
@@ -114,8 +116,8 @@ class _MustNotBeCalledLLM:
         raise AssertionError("the LLM was called with a prompt that does not fit the context window")
 
 
-def describe(item: Item, names: dict[str, str]) -> str:
-    return f"{item.id} {names[item.who]} -> {names[item.to_whom]}: {item.what} ({item.due or 'sin fecha'})"
+def describe(item: Item, names: dict[str, str], language: Language) -> str:
+    return f"{item.id} {names[item.who]} -> {names[item.to_whom]}: {item.what} ({item.due or DUE_STATES[language].no_date})"
 
 
 def measure(
@@ -138,15 +140,17 @@ def measure(
     people = {p.id: p.name for p in catalog.people}
     user_id = next((p.id for p in catalog.people if p.name == catalog.user), None)
     judgement = judge(answer.text, items, people, user_id, today.year)
-    return _result(record, judgement, len(record["noise"]), answer, seconds, people)
+    return _result(record, judgement, len(record["noise"]), answer, seconds, people, language)
 
 
-def _result(record: ChatRecord, j: Judgement, noise_given: int, answer: Answer, seconds: float, people: dict[str, str]) -> QuestionResult:
+def _result(
+    record: ChatRecord, j: Judgement, noise_given: int, answer: Answer, seconds: float, people: dict[str, str], language: Language
+) -> QuestionResult:
     kinds = {
-        "missing": [describe(v.item, people) for v in j.needed_missing],
-        "extra": [describe(v.item, people) for v in j.noise_present],
-        "wrong_people": [f"{describe(v.item, people)}  <-  {v.line}" for v in j.wrong_people],
-        "wrong_due": [f"{describe(v.item, people)}  <-  {v.line}" for v in j.wrong_due],
+        "missing": [describe(v.item, people, language) for v in j.needed_missing],
+        "extra": [describe(v.item, people, language) for v in j.noise_present],
+        "wrong_people": [f"{describe(v.item, people, language)}  <-  {v.line}" for v in j.wrong_people],
+        "wrong_due": [f"{describe(v.item, people, language)}  <-  {v.line}" for v in j.wrong_due],
         "invented": list(j.invented),
     }
     return QuestionResult(
