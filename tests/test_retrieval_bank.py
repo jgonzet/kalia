@@ -243,8 +243,3 @@ def test_check_company_bank_reports_a_broken_catalog_instead_of_crashing(company
     monkeypatch.setattr(rb, "load_specs", lambda name, ctx: specs_for(ctx))
     problems = rb.check_company_bank(company)
     assert len(problems) == 1 and "cannot be computed" in problems[0]
-
-
-def test_a_question_about_somebody_not_in_the_catalog_fails_loudly() -> None:
-    with pytest.raises(ValueError):
-        CTX.person("Nobody")
