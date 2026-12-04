@@ -2,23 +2,9 @@
 
 ## Next
 
-Key path: an English demo in the README, with the whole app usable in English (chat page included). Item 1 only; everything after enriches it and does not block it.
+To be defined: V0 is tagged (#53), and the open issues need a review to set the direction before a next step is written here.
 
-1. #53 — Tag v0
-
-Enrichment, in this order:
-
-2. #55 — Bind the published port to localhost only
-3. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
-4. #43 — Try the real backends with an API key
-5. #49 — Connecting an LLM provider as a one-line change
-6. #50 — Show in the page whether the LLM is configured and reachable
-7. #56 — Make the app's log messages visible: LLM failures and startup
-8. #59 — Audit the first-run path for errors of every kind
-9. #47 — Test the documented setup on another machine and person
-10. #39 — Decide what comes after V0
-
-Synced at: 0e0f6e8
+Synced at: 3586a55
 
 This file is filled in with each /close-feature.
 
