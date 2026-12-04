@@ -4,9 +4,9 @@ A development tool, not part of the app: real documents have no answer key. It i
 `docs/SPEC.md` (after one new document is ingested, does a related question return an answer that reflects it?). See
 README ("Evaluate the ingestion").
 
-    uv run scripts/quality/evals/evaluate_ingestion.py lamanija                                   with the extractor and the answerer of the environment
-    uv run scripts/quality/evals/evaluate_ingestion.py lamanija --extractor-model a --answerer-model b
-    uv run scripts/quality/evals/evaluate_ingestion.py lamanija --show --no-log                   print each answer; do not add the run to runs/metrics.jsonl
+    uv run scripts/quality/evals/evaluate_ingestion.py globex                                   with the extractor and the answerer of the environment
+    uv run scripts/quality/evals/evaluate_ingestion.py globex --extractor-model a --answerer-model b
+    uv run scripts/quality/evals/evaluate_ingestion.py globex --show --no-log                   print each answer; do not add the run to runs/metrics.jsonl
 
 The questions are the `Q5` ones of `data/<company>/questions.jsonl` (the latest version of each). Only the documents those
 questions need are loaded, so the run is shorter than a full load. Everything goes through the code of the app: each
@@ -41,6 +41,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
+from typing import cast
 
 from fastapi.testclient import TestClient
 
@@ -48,8 +49,8 @@ ROOT = Path(__file__).resolve().parent.parent.parent.parent
 sys.path.insert(0, str(ROOT))  # make `app` and `scripts` importable
 
 from scripts.quality import run_log  # noqa: E402
-from app.answering.prompt import PROMPT_PATH  # noqa: E402
-from app.config import Settings  # noqa: E402
+from app.answering.prompt import TEXTS  # noqa: E402
+from app.config import Language, Settings  # noqa: E402
 from app.extraction import CommitmentExtractor  # noqa: E402
 from app.extraction.llm_extractor import LLMExtractor  # noqa: E402
 from app.ingestion.dataset import DatasetSource  # noqa: E402
@@ -61,6 +62,7 @@ from scripts.quality.chat_judge import Item, judge  # noqa: E402
 from scripts.quality.evals.evaluate_extraction import PROMPT_FILE as EXTRACTION_PROMPT  # noqa: E402
 from scripts.quality.evals.evaluate_extraction import DocumentResult, evaluate_document, load_answer_keys  # noqa: E402
 from scripts.quality.evals.evaluate_retrieval import QuestionRecord, load_latest_questions  # noqa: E402
+from scripts.companies import company_language, resolve_company  # noqa: E402
 
 STAGE = "ingestion"
 ACCEPTANCE = "Q5"
@@ -347,6 +349,7 @@ def log_run(
     extractor_model: str,
     answerer_model: str,
     questions_version: str,
+    language: Language,
     path: Path = run_log.DEFAULT_LOG,
 ) -> run_log.RunRecord:
     """Add the run to the run log: both models and prompts, the totals of each stage and the counts of each question."""
@@ -413,7 +416,7 @@ def log_run(
             "extractor_model": extractor_model,
             "extractor_prompt_sha256": sha(EXTRACTION_PROMPT),
             "answerer_model": answerer_model,
-            "answerer_prompt_sha256": sha(PROMPT_PATH),
+            "answerer_prompt_sha256": sha(TEXTS[language].template),
             "questions_version": questions_version,
             "new_document": outcome.new_document,
         },
@@ -428,12 +431,13 @@ def main(argv: list[str]) -> int:
     extractor_settings = defaults.llm_for("extractor")
     answerer_settings = defaults.llm_for("answerer")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("company")
+    parser.add_argument("company", nargs="?", help="folder under data/ (default: the single active company of data/companies.jsonl)")
     parser.add_argument("--extractor-model", default=extractor_settings.model, help="model that extracts (default: the extractor's model)")
     parser.add_argument("--answerer-model", default=answerer_settings.model, help="model that answers (default: the answerer's model)")
     parser.add_argument("--show", action="store_true", help="print each answer, before and after")
     parser.add_argument("--no-log", action="store_true", help="do not add the run to runs/metrics.jsonl")
     args = parser.parse_args(argv)
+    args.company = resolve_company(args.company)
 
     company_dir = ROOT / "data" / args.company
     if not (company_dir / "questions.jsonl").exists():
@@ -444,7 +448,8 @@ def main(argv: list[str]) -> int:
     extractor = LLMExtractor(build_llm(replace(extractor_settings, model=args.extractor_model)), defaults.owner_id)
     answer_llm = build_llm(replace(answerer_settings, model=args.answerer_model))
     try:
-        outcome = run_check(company_dir, extractor, answer_llm, defaults)
+        language = cast(Language, company_language(args.company))
+        outcome = run_check(company_dir, extractor, answer_llm, replace(defaults, language=language))
         questions, _ = acceptance_questions(company_dir)
     except ValueError as error:
         print(error)
@@ -456,7 +461,7 @@ def main(argv: list[str]) -> int:
         return 1
     if not args.no_log:
         version = ",".join(sorted({q["version"] for q in questions}))
-        record = log_run(outcome, args.company, args.extractor_model, args.answerer_model, version)
+        record = log_run(outcome, args.company, args.extractor_model, args.answerer_model, version, language)
         print(f"\nlogged in {run_log.DEFAULT_LOG.relative_to(ROOT)} (commit {record['git']['commit']}{'*' if record['git']['dirty'] else ''})")
     broken = outcome.storage.others_changed or any(q.before.retrieved for q in outcome.questions)
     return 1 if broken else 0

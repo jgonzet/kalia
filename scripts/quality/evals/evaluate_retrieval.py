@@ -2,12 +2,13 @@
 
 A development tool, not part of the app: real users have no answer key. See README ("Evaluate the retrieval").
 
-    uv run scripts/quality/evals/evaluate_retrieval.py lamanija                       both suites; logs one run per suite
-    uv run scripts/quality/evals/evaluate_retrieval.py lamanija --suite bank          only the retrieval bank (retrieval_bank.jsonl)
-    uv run scripts/quality/evals/evaluate_retrieval.py lamanija --suite acceptance    only the acceptance questions (questions.jsonl)
-    uv run scripts/quality/evals/evaluate_retrieval.py lamanija --retriever all       the baseline that returns every commitment
-    uv run scripts/quality/evals/evaluate_retrieval.py lamanija --strict              exit code 1 if a commitment is missing where no known gap is declared
-    uv run scripts/quality/evals/evaluate_retrieval.py lamanija --no-log              same, without adding runs to runs/metrics.jsonl
+    uv run scripts/quality/evals/evaluate_retrieval.py                                every active company of data/companies.jsonl
+    uv run scripts/quality/evals/evaluate_retrieval.py globex                       one company, both suites; logs one run per suite
+    uv run scripts/quality/evals/evaluate_retrieval.py globex --suite bank          only the retrieval bank (retrieval_bank.jsonl)
+    uv run scripts/quality/evals/evaluate_retrieval.py globex --suite acceptance    only the acceptance questions (questions.jsonl)
+    uv run scripts/quality/evals/evaluate_retrieval.py globex --retriever all       the baseline that returns every commitment
+    uv run scripts/quality/evals/evaluate_retrieval.py --strict                       exit code 1 if a commitment is missing where no known gap is declared
+    uv run scripts/quality/evals/evaluate_retrieval.py --no-log                       same, without adding runs to runs/metrics.jsonl
 
 The retriever works on a temporary database built from the `expected` files, not on the stored commitments:
 this way an extraction error cannot count against the retrieval. A question with `after_held_out` is measured
@@ -41,6 +42,7 @@ from app.models import Catalog, Commitment  # noqa: E402
 from app.storage.sqlite import SqliteStore  # noqa: E402
 from scripts.quality.evals.evaluate_extraction import load_answer_keys  # noqa: E402
 from scripts.dataset.retrieval_bank import AfterHeldOut  # noqa: E402
+from scripts.companies import resolve_companies  # noqa: E402
 
 OWNER_ID = "evaluation"
 SUITE_FILES = {"acceptance": "questions.jsonl", "bank": "retrieval_bank.jsonl"}
@@ -269,18 +271,27 @@ def github_error(company: str, suite: str, lost: list[QuestionResult]) -> str:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("company")
+    parser.add_argument("companies", nargs="*", help="company folders under data/ (default: the active ones of data/companies.jsonl)")
     parser.add_argument("--suite", choices=[*SUITE_FILES, "all"], default="all")
     parser.add_argument("--retriever", choices=list(RETRIEVERS), default="rules", help="'all' is the baseline a real retrieval has to beat")
     parser.add_argument("--strict", action="store_true", help="exit with code 1 if a question loses commitments without a declared known gap")
     parser.add_argument("--no-log", action="store_true", help="do not add the runs to runs/metrics.jsonl")
     args = parser.parse_args(argv)
 
-    company_dir = ROOT / "data" / args.company
+    codes = []
+    for company in resolve_companies(args.companies):
+        print(f"=== {company}")
+        codes.append(evaluate_company(company, args))
+    return max(codes)
+
+
+def evaluate_company(company: str, args: argparse.Namespace) -> int:
+    """Measure one company with the options of the command line; return its exit code."""
+    company_dir = ROOT / "data" / company
     if not company_dir.is_dir():
         print(f"no dataset at {company_dir}")
         return 1
-    wanted = list(SUITE_FILES) if args.suite == "all" else [args.suite]
+    wanted =list(SUITE_FILES) if args.suite == "all" else [args.suite]
     suites = [s for s in wanted if (company_dir / SUITE_FILES[s]).exists()]
     for missing in sorted(set(wanted) - set(suites)):
         print(f"skipping {missing}: {SUITE_FILES[missing]} does not exist")
@@ -296,9 +307,9 @@ def main(argv: list[str]) -> int:
         lost = unexpected_missing(results)
         failed = failed or bool(lost)
         if args.strict and lost and os.environ.get("GITHUB_ACTIONS") == "true":
-            print(github_error(args.company, suite, lost))
+            print(github_error(company, suite, lost))
         if not args.no_log:
-            log_suite(suite, results, questions, args.company, retriever_class.__name__, reference_date)
+            log_suite(suite, results, questions, company, retriever_class.__name__, reference_date)
     return 1 if args.strict and failed else 0
 
 

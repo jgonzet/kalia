@@ -23,16 +23,18 @@ from app.config import Settings  # noqa: E402
 from app.ingestion.sample import prepare_sample  # noqa: E402
 from app.llm import build_llm  # noqa: E402
 from app.storage.sqlite import SqliteStore  # noqa: E402
+from scripts.companies import resolve_company  # noqa: E402
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("company", help="a folder of data/, e.g. globex")
+    parser.add_argument("company", nargs="?", help="folder under data/ (default: the single active company of data/companies.jsonl)")
     parser.add_argument("--ids", nargs="*", help="ids of the questions to ask (default: all)")
     parser.add_argument("--question", nargs="*", default=[], help="extra questions written here, asked after the ones of the file")
     parser.add_argument("--repeat", type=int, default=1, help="times each question is asked (answers move between runs)")
     parser.add_argument("--prompt", type=Path, default=None, help="prompt file to try instead of the company language's")
     args = parser.parse_args()
+    args.company = resolve_company(args.company)
 
     company_dir = ROOT / "data" / args.company
     language = json.loads((company_dir / "company.json").read_text(encoding="utf-8"))["language"]
@@ -50,7 +52,7 @@ def main() -> int:
         llm = build_llm(settings.llm_for("answerer"))
         answerer = LLMAnswerer(
             llm, RuleRetriever(store, settings.today, language), store, settings.today, args.prompt,
-            settings.llm_for("answerer").context_tokens, language,
+            settings.llm_for("answerer").context_tokens, language=language,
         )
         print(f"company={args.company} language={language} model={settings.llm_for('answerer').model} today={settings.today}")
         for question in questions:

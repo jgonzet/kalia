@@ -35,22 +35,23 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass, replace
 from datetime import date
 from pathlib import Path
-from typing import Callable
+from typing import Callable, cast
 
 ROOT = Path(__file__).resolve().parent.parent.parent.parent
 sys.path.insert(0, str(ROOT))  # make `app` and `scripts` importable
 
 from scripts.quality import run_log  # noqa: E402
 from app.answering import Answer  # noqa: E402
-from app.answering.llm_answerer import DEGRADED_TEXT, TOO_LONG_TEXT, answer_from_commitments  # noqa: E402
-from app.answering.prompt import PROMPT_PATH  # noqa: E402
-from app.config import Settings  # noqa: E402
+from app.answering.llm_answerer import DEGRADED_TEXTS, TOO_LONG_TEXTS, answer_from_commitments  # noqa: E402
+from app.answering.prompt import TEXTS  # noqa: E402
+from app.config import Language, Settings  # noqa: E402
 from app.ingestion.dataset import DatasetSource  # noqa: E402
 from app.llm import LLMClient, LLMError, build_llm  # noqa: E402
 from app.models import Catalog, Commitment  # noqa: E402
 from scripts.dataset.chat_bank import BANK_FILE, ChatRecord, latest, read_bank  # noqa: E402
 from scripts.quality.chat_judge import Item, Judgement, judge  # noqa: E402
 from scripts.quality.evals.evaluate_retrieval import build_store  # noqa: E402
+from scripts.companies import company_language, resolve_company  # noqa: E402
 
 STAGE = "chat_bank"
 DEGRADATION_SAMPLE = 8  # commitments the degradation checks hand to the chat
@@ -123,15 +124,16 @@ def measure(
     catalog: Catalog,
     today: date,
     llm: LLMClient,
-    prompt: Path,
+    prompt: Path | None,
     context_tokens: int | None,
+    language: Language,
 ) -> QuestionResult:
     """Give the LLM the needed commitments and the noise of a question and count what its answer does with them."""
     needed = set(record["needed"])
     given = [commitments[cid] for cid in sorted(needed | set(record["noise"]))]
     items = [Item(c.id, c.who_id, c.to_whom_id, c.what, c.due, c.id in needed) for c in given]
     started = time.monotonic()
-    answer = answer_from_commitments(llm, record["question"], given, catalog, today, prompt, context_tokens)
+    answer = answer_from_commitments(llm, record["question"], given, catalog, today, prompt, context_tokens, language=language)
     seconds = time.monotonic() - started
     people = {p.id: p.name for p in catalog.people}
     user_id = next((p.id for p in catalog.people if p.name == catalog.user), None)
@@ -167,17 +169,19 @@ def _result(record: ChatRecord, j: Judgement, noise_given: int, answer: Answer, 
     )
 
 
-def check_degradation(commitments: list[Commitment], catalog: Catalog, today: date, prompt: Path) -> list[DegradationCheck]:
+def check_degradation(
+    commitments: list[Commitment], catalog: Catalog, today: date, prompt: Path | None, language: Language
+) -> list[DegradationCheck]:
     """Run the three failures the chat must survive: the LLM raises, comes back empty, or the prompt does not fit."""
     cases: list[tuple[str, LLMClient, int | None, str]] = [
-        ("the LLM fails", _RaisingLLM(), None, DEGRADED_TEXT),
-        ("the LLM comes back empty", _EmptyLLM(), None, DEGRADED_TEXT),
-        ("the prompt does not fit the context window", _MustNotBeCalledLLM(), 1, TOO_LONG_TEXT),
+        ("the LLM fails", _RaisingLLM(), None, DEGRADED_TEXTS[language]),
+        ("the LLM comes back empty", _EmptyLLM(), None, DEGRADED_TEXTS[language]),
+        ("the prompt does not fit the context window", _MustNotBeCalledLLM(), 1, TOO_LONG_TEXTS[language]),
     ]
     checks = []
     for name, llm, context_tokens, text in cases:
         try:
-            answer = answer_from_commitments(llm, "¿Qué compromisos hay?", commitments, catalog, today, prompt, context_tokens)
+            answer = answer_from_commitments(llm, "q", commitments, catalog, today, prompt, context_tokens, language=language)
         except Exception as error:  # a degradation that raises is exactly what is being checked
             checks.append(DegradationCheck(name, False, f"raised {type(error).__name__}: {error}"))
             continue
@@ -195,14 +199,18 @@ def check_degradation(commitments: list[Commitment], catalog: Catalog, today: da
 def evaluate(
     company_dir: Path,
     llm: LLMClient,
-    prompt: Path = PROMPT_PATH,
+    prompt: Path | None = None,
     question_filters: list[str] | None = None,
     categories: list[str] | None = None,
     context_tokens: int | None = None,
     log: Callable[[str], None] = print,
 ) -> tuple[list[QuestionResult], list[DegradationCheck], list[ChatRecord]]:
-    """Run the chat bank (or the part chosen) through `llm`, plus the degradation checks."""
+    """Run the chat bank (or the part chosen) through `llm`, plus the degradation checks, in the company's language.
+
+    `prompt` None is the app's answering prompt of that language.
+    """
     source = DatasetSource(company_dir)
+    language = cast(Language, source.company["language"])
     catalog = source.catalog()
     today = date.fromisoformat(source.company["reference_date"])
     records = [
@@ -217,10 +225,10 @@ def evaluate(
         commitments = {c.id: c for c in store.list_commitments()}
     results: list[QuestionResult] = []
     for record in records:
-        result = measure(record, commitments, catalog, today, llm, prompt, context_tokens)
+        result = measure(record, commitments, catalog, today, llm, prompt, context_tokens, language)
         results.append(result)
         log(f"{result.name}: {result.said} of {result.needed} needed, {result.extra} extra ({result.seconds} s)")
-    checks = check_degradation(list(commitments.values())[:DEGRADATION_SAMPLE], catalog, today, prompt)
+    checks = check_degradation(list(commitments.values())[:DEGRADATION_SAMPLE], catalog, today, prompt, language)
     return results, checks, records
 
 
@@ -303,16 +311,17 @@ def log_run(results: list[QuestionResult], checks: list[DegradationCheck], compa
 def main(argv: list[str]) -> int:
     defaults = Settings.from_env()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("company")
+    parser.add_argument("company", nargs="?", help="folder under data/ (default: the single active company of data/companies.jsonl)")
     answerer = defaults.llm_for("answerer")
     parser.add_argument("--model", default=answerer.model, help="model that answers (default: the answerer's model)")
-    parser.add_argument("--prompt", type=Path, default=PROMPT_PATH, help="instructions of the answering prompt (default: the app's)")
+    parser.add_argument("--prompt", type=Path, help="instructions of the answering prompt (default: the app's, in the company's language)")
     parser.add_argument("--question", action="append", dest="questions", help="only the questions whose id contains this text (repeatable)")
     parser.add_argument("--category", action="append", dest="categories", help="only this category (repeatable)")
     parser.add_argument("--show", action="store_true", help="print each answer and what was wrong in it")
     parser.add_argument("--out", type=Path, help="write the full results, answers included, to this JSON file")
     parser.add_argument("--no-log", action="store_true", help="do not add the run to runs/metrics.jsonl")
     args = parser.parse_args(argv)
+    args.company = resolve_company(args.company)
 
     company_dir = ROOT / "data" / args.company
     if not (company_dir / BANK_FILE).exists():
@@ -336,7 +345,8 @@ def main(argv: list[str]) -> int:
         args.out.write_text(json.dumps({"results": [asdict(r) for r in results], "degradation": [asdict(c) for c in checks]}, ensure_ascii=False, indent=2), encoding="utf-8")
     if not args.no_log:
         versions = ",".join(sorted({r["version"] for r in records}))
-        record = log_run(results, checks, args.company, args.model, args.prompt, versions)
+        prompt = args.prompt or TEXTS[cast(Language, company_language(args.company))].template
+        record = log_run(results, checks, args.company, args.model, prompt, versions)
         print(f"\nlogged in {run_log.DEFAULT_LOG.relative_to(ROOT)} (commit {record['git']['commit']}{'*' if record['git']['dirty'] else ''})")
     return 1 if any(not c.ok for c in checks) else 0
 

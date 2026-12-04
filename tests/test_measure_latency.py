@@ -37,7 +37,7 @@ def no_machine(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def settings() -> Settings:
-    return replace(Settings(), llm_backend="ollama", sample_company="lamanija", commitments_source="saved", reference_date=None)
+    return replace(Settings(), llm_backend="ollama", sample_company="lamanija", language="es", commitments_source="saved", reference_date=None)
 
 
 def questions(*texts: str) -> list[ml.Question]:
@@ -143,7 +143,7 @@ def test_main_prints_the_report_and_writes_the_rows(monkeypatch: pytest.MonkeyPa
     monkeypatch.delenv("LLM_BACKEND", raising=False)
     monkeypatch.setattr(ml, "build_llm", lambda llm_settings: StatsLLM())
     rows = tmp_path / "out" / "rows.json"
-    assert ml.main(["--ask", "¿Cómo viene todo?", "--json", str(rows), "--title", "Test run"]) == 0
+    assert ml.main(["lamanija", "--ask", "¿Cómo viene todo?", "--json", str(rows), "--title", "Test run"]) == 0
     out = capsys.readouterr().out
     assert "Test run" in out and "**Results**" in out
     assert json.loads(rows.read_text(encoding="utf-8"))[0]["answer_tokens"] == 50

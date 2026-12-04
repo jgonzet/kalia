@@ -3,11 +3,12 @@
 Every question goes through `POST /chat` (retrieval plus the answerer's LLM, as a person using the app would), so the time is
 what that person waits. It needs a real LLM; the tokens are reported only by Ollama (the other backends give seconds only).
 
-    uv run scripts/quality/evals/measure_latency.py                                   the whole chat bank of lamanija
+    uv run scripts/quality/evals/measure_latency.py                                   the whole chat bank of the active company
+    uv run scripts/quality/evals/measure_latency.py lamanija                          the whole chat bank of lamanija
     uv run scripts/quality/evals/measure_latency.py --ask "¿Cómo viene todo?" --repeat 12    one question, twelve times
     uv run scripts/quality/evals/measure_latency.py --limit 8 --json runs/latency.json       a few questions, and the raw rows
 
-The LLM is the answerer's (`ANSWERER_LLM_*` if set, else `LLM_*`). Before measuring, one short call loads the model, so the
+The app runs in the language of the company's `company.json`. The LLM is the answerer's (`ANSWERER_LLM_*` if set, else `LLM_*`). Before measuring, one short call loads the model, so the
 first question is not paying for it; `--cold` skips it (unload the model first to measure a cold start).
 Paste the report at the end of docs/MEASUREMENTS.md, or into an issue if you are reporting your own numbers.
 """
@@ -26,13 +27,14 @@ import time
 from dataclasses import replace
 from datetime import date
 from pathlib import Path
-from typing import TypedDict
+from typing import TypedDict, cast
 
 ROOT = Path(__file__).resolve().parent.parent.parent.parent
 sys.path.insert(0, str(ROOT))  # make `app` and `scripts` importable
 
 from scripts.quality import run_log  # noqa: E402
-from app.config import Settings  # noqa: E402
+from app.config import Language, Settings  # noqa: E402
+from scripts.companies import company_language, resolve_company  # noqa: E402
 from app.llm import LLMClient, build_llm  # noqa: E402
 from app.main import create_app  # noqa: E402
 from scripts.dataset.chat_bank import BANK_FILE, latest, read_bank  # noqa: E402
@@ -281,7 +283,7 @@ def report(
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("company", nargs="?", default="lamanija", help="dataset whose sample is loaded and whose chat bank is asked (default: lamanija)")
+    parser.add_argument("company", nargs="?", help="dataset whose sample is loaded and whose chat bank is asked (default: the single active company of data/companies.jsonl)")
     parser.add_argument("--ask", action="append", help="ask this text instead of the chat bank (repeatable)")
     parser.add_argument("--repeat", type=int, default=1, help="ask the whole list this many times (default 1)")
     parser.add_argument("--limit", type=int, help="ask only the first N questions of the list")
@@ -290,15 +292,17 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--json", type=Path, help="also write the raw rows to this file")
     args = parser.parse_args(argv)
 
-    company_dir = ROOT / "data" / args.company
-    if not (company_dir / "company.json").is_file():
-        print(f"no dataset at {company_dir}")
+    if args.company and not (ROOT / "data" / args.company / "company.json").is_file():
+        print(f"no dataset at {ROOT / 'data' / args.company}")
         return 1
-    settings = replace(Settings.from_env(), sample_company=args.company)
-    llm_settings = settings.llm_for("answerer")
-    if llm_settings.backend == "fake":
+    if Settings.from_env().llm_for("answerer").backend == "fake":
         print("The backend of the answerer is fake: there is no LLM to measure.")
         return 1
+    args.company = resolve_company(args.company)  # the single active company when none was named
+    company_dir = ROOT / "data" / args.company
+    language = cast(Language, company_language(args.company))
+    settings = replace(Settings.from_env(), sample_company=args.company, language=language)
+    llm_settings = settings.llm_for("answerer")
     questions = read_questions(company_dir, args.ask, args.repeat, args.limit)
     if not questions:
         print("no questions to ask")

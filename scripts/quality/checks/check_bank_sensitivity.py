@@ -1,6 +1,6 @@
 """Check that the retrieval bank notices when a rule of the rule-based retriever is broken. See README ("Evaluate the retrieval").
 
-    uv run scripts/quality/checks/check_bank_sensitivity.py lamanija
+    uv run scripts/quality/checks/check_bank_sensitivity.py globex
 
 For each mutation below, the script breaks one behaviour of `RuleRetriever` in memory (the code on disk is never touched),
 measures the acceptance questions and the retrieval bank again, and counts the questions whose result changed. A mutation
@@ -34,6 +34,7 @@ from app.answering.retrieval import Phrases  # noqa: E402
 from app.answering.retrieval import AllCommitmentsRetriever, QuestionFilters  # noqa: E402
 from app.models import Catalog, Commitment  # noqa: E402
 from app.storage import Store  # noqa: E402
+from scripts.companies import resolve_company  # noqa: E402
 
 ORIGINAL_FIND_FILTERS = retrieval.find_filters
 NEVER = r"(?!)"  # a regular expression that matches nothing
@@ -145,8 +146,9 @@ def snapshot(company_dir: Path, build_retriever: RetrieverFactory | None) -> dic
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("company")
+    parser.add_argument("company", nargs="?", help="folder under data/ (default: the single active company of data/companies.jsonl)")
     args = parser.parse_args(argv)
+    args.company = resolve_company(args.company)
 
     company_dir = ROOT / "data" / args.company
     missing_files = [f for f in evaluate_retrieval.SUITE_FILES.values() if not (company_dir / f).exists()]

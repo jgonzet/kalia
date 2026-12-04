@@ -1,6 +1,6 @@
 """Turn the answer files of a manual extraction into a saved extraction of a company, to ship with the repo.
 
-    uv run scripts/operate/save_extraction.py lamanija responses/batch-*.json \
+    uv run scripts/operate/save_extraction.py globex responses/batch-*.json \
         --model "Claude" --slug claudemanual --date 2026-10-09
 
 It writes `data/<company>/extracted/<YYYYMMDD>-<slug>.json` (format and naming in docs/DATASET.md). Every answer is checked

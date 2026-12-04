@@ -3,8 +3,9 @@
 Two ways to use it, both through the same path as `POST /documents` (the app's prompt, `LLMExtractor`, `extract_and_store`):
 
 - New database from a synthetic dataset:
-  `uv run scripts/operate/extract_dataset.py lamanija --db runs/qwen.db --model qwen2.5:14b`
-  loads the catalog and the documents of `data/<company>/` (held-out documents excluded) and extracts them. It refuses
+  `uv run scripts/operate/extract_dataset.py globex --db runs/qwen.db --model qwen2.5:14b`
+  loads the catalog and the documents of `data/<company>/` (held-out documents excluded) and extracts them. With no
+  company it uses the single active one of `data/companies.jsonl`. It refuses
   to write into a database that already exists, so a run never mixes with an earlier one.
 - Database that already has its documents (for example one filled with `scripts/operate/load_dataset.py`):
   `uv run scripts/operate/extract_dataset.py --db kalia.db --existing`
@@ -25,7 +26,7 @@ from dataclasses import replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT))  # make `app` importable
+sys.path.insert(0, str(ROOT))  # make `app` and `scripts` importable
 
 from app.config import Settings  # noqa: E402
 from app.extraction.llm_extractor import LLMExtractor  # noqa: E402
@@ -33,12 +34,13 @@ from app.extraction.run import extract_and_store  # noqa: E402
 from app.ingestion.dataset import load_dataset  # noqa: E402
 from app.llm import build_llm  # noqa: E402
 from app.storage.sqlite import SqliteStore  # noqa: E402
+from scripts.companies import resolve_company  # noqa: E402
 
 
 def main(argv: list[str]) -> int:
     defaults = Settings.from_env()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("company", nargs="?", help="dataset to load into a new database (not used with --existing)")
+    parser.add_argument("company", nargs="?", help="dataset to load into a new database (default: the single active company; not used with --existing)")
     parser.add_argument("--db", type=Path, required=True, help="database to fill in (must not exist, unless --existing)")
     parser.add_argument("--existing", action="store_true", help="extract the documents already stored in --db instead of loading a dataset")
     parser.add_argument("--model", default=defaults.llm_for("extractor").model, help="model that extracts (default: the extractor's model)")
@@ -54,10 +56,7 @@ def main(argv: list[str]) -> int:
             print(f"{args.db} does not exist or has no catalog; load a dataset first (scripts/operate/load_dataset.py)")
             return 1
     else:
-        if not args.company:
-            print("name the company to load, or use --existing")
-            return 1
-        company_dir = ROOT / "data" / args.company
+        company_dir = ROOT / "data" / resolve_company(args.company)
         if not company_dir.is_dir():
             print(f"no dataset at {company_dir}")
             return 1

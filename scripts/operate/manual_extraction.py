@@ -2,7 +2,7 @@
 
 Run `uv run scripts/operate/manual_extraction.py status` at any point: it says where you are and what to run next.
 The steps, in order:
-1. `uv run scripts/operate/load_dataset.py lamanija` stores the catalog and the documents.
+1. `uv run scripts/operate/load_dataset.py globex` stores the catalog and the documents.
 2. `export` writes `requests/batch-NN.md` (git-ignored).
 3. Open a session in an empty folder outside the repo, paste one request file and let it answer (the only manual step).
 4. Save the answer as `responses/batch-NN.json`.

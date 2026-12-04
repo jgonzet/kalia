@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))  # make `scripts` importable when this file is run by path
 
 from scripts.dataset.retrieval_bank import Cond, Context, Row, load_context, load_rows, load_specs, read_jsonl  # noqa: E402
+from scripts.companies import resolve_company  # noqa: E402
 
 DATA_DIR = ROOT / "data"
 BANK_FILE = "chat_bank.jsonl"
@@ -193,9 +194,10 @@ def print_summary(records: list[ChatRecord]) -> None:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("company")
+    parser.add_argument("company", nargs="?", help="folder under data/ (default: the single active company of data/companies.jsonl)")
     parser.add_argument("--check", action="store_true", help="verify the file, do not write it")
     args = parser.parse_args(argv)
+    args.company = resolve_company(args.company)
 
     company_dir = DATA_DIR / args.company
     if not (company_dir / "company.json").exists():

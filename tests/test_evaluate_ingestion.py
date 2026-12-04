@@ -25,9 +25,9 @@ from scripts.quality.evals.evaluate_ingestion import (
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-COMPANY_DIR = ROOT / "data" / "lamanija"
+COMPANY_DIR = ROOT / "data" / "globex"
 OWNER = "evaluation"
-NEW = "lamanija-0025"
+NEW = "globex-0025"
 Tweak = Callable[[list[Commitment]], list[Commitment]]
 
 
@@ -63,7 +63,7 @@ class ScriptedExtractor:
 
 
 def run(extractor: ScriptedExtractor | None = None, llm: object | None = None) -> Outcome:
-    settings = Settings(llm_backend="fake", owner_id=OWNER)
+    settings = Settings(llm_backend="fake", owner_id=OWNER, language="en")
     return run_check(COMPANY_DIR, extractor or ScriptedExtractor(), llm or EchoLLM(), settings, log=lambda _: None)  # type: ignore[arg-type]
 
 
@@ -93,38 +93,38 @@ class TestFaithfulRun:
         questions, new_document = acceptance_questions(COMPANY_DIR)
         base = base_documents(questions, new_document)
         assert new_document == NEW and NEW not in base
-        assert {q["id"] for q in questions} == {"q5-jefe", "q5-semana"}
+        assert {q["id"] for q in questions} == {"q5-boss", "q5-week"}
         assert 0 < len(base) < 24
 
     def test_a_document_id_comes_from_a_commitment_id(self) -> None:
-        assert document_of("lamanija-0025-c2") == NEW
+        assert document_of("globex-0025-c2") == NEW
 
 
 class TestExtractionStage:
     def test_a_commitment_the_extractor_misses_is_not_blamed_on_retrieval_or_answer(self) -> None:
-        outcome = run(ScriptedExtractor({NEW: lambda c: c[1:]}))  # drops lamanija-0025-c1
+        outcome = run(ScriptedExtractor({NEW: lambda c: c[1:]}))  # drops globex-0025-c1
         assert len(outcome.extraction.missing) == 1
         for q in outcome.questions:
             assert (q.after.retrieval_lost, q.after.answer_lost) == (0, 0)
-        assert by_id(outcome)["q5-semana"].after.wanted == 0  # type: ignore[attr-defined]
+        assert by_id(outcome)["q5-week"].after.wanted == 0  # type: ignore[attr-defined]
 
     def test_an_extra_commitment_shows_in_extraction_and_in_retrieval_not_in_storage(self) -> None:
         catalog = DatasetSource(COMPANY_DIR).catalog()
         used = {p for e in load_answer_keys(COMPANY_DIR, catalog)[NEW].commitments for p in (e.who_id, e.to_whom_id)}
         a, b = [p.id for p in catalog.people if p.id not in used][:2]
-        extra = lambda c: c + [replace(c[0], id=f"{NEW}-c9", who_id=a, to_whom_id=b, what="algo que nadie prometió")]  # noqa: E731
+        extra = lambda c: c + [replace(c[0], id=f"{NEW}-c9", who_id=a, to_whom_id=b, what="something nobody promised")]  # noqa: E731
         outcome = run(ScriptedExtractor({NEW: extra}))
         assert len(outcome.extraction.extra) == 1 and not outcome.extraction.missing
         assert outcome.storage.new_lost == 0 and outcome.storage.returned == outcome.storage.stored == 3
-        jefe = by_id(outcome)["q5-jefe"]
-        assert jefe.after.retrieval_lost == 0  # type: ignore[attr-defined]
+        boss = by_id(outcome)["q5-boss"]
+        assert boss.after.retrieval_lost == 0  # type: ignore[attr-defined]
 
     def test_a_wrong_due_date_shows_in_extraction_and_takes_the_commitment_out_of_the_week(self) -> None:
         later: Tweak = lambda c: [replace(c[0], due=c[0].due + timedelta(days=365)), *c[1:]]  # type: ignore[operator]  # noqa: E731
         outcome = run(ScriptedExtractor({NEW: later}))
         assert sum(not m.due_ok for m in outcome.extraction.matches) == 1
-        assert by_id(outcome)["q5-semana"].after.retrieval_lost == 1  # type: ignore[attr-defined]
-        assert by_id(outcome)["q5-jefe"].after.retrieval_lost == 0  # type: ignore[attr-defined]
+        assert by_id(outcome)["q5-week"].after.retrieval_lost == 1  # type: ignore[attr-defined]
+        assert by_id(outcome)["q5-boss"].after.retrieval_lost == 0  # type: ignore[attr-defined]
 
     def test_a_failed_extraction_of_the_new_document_counts_everything_as_missing_and_stores_nothing(self) -> None:
         outcome = run(ScriptedExtractor(failing={NEW}))
@@ -186,10 +186,10 @@ class TestStages:
 class TestLogRun:
     def test_the_run_keeps_both_models_and_the_totals_of_each_stage(self, tmp_path: Path) -> None:
         log = tmp_path / "metrics.jsonl"
-        record = log_run(run(), "lamanija", "extractor-x", "answerer-y", "v1", path=log)
+        record = log_run(run(), "globex", "extractor-x", "answerer-y", "v1", "en", path=log)
         assert record["stage"] == "ingestion"
         assert record["params"]["extractor_model"] == "extractor-x" and record["params"]["answerer_model"] == "answerer-y"
         assert {"extraction_missing", "storage_others_changed", "retrieval_lost", "answer_lost"} <= set(record["metrics"])
-        assert set(record["details"]) == {f"extraction:{NEW}", "q5-jefe", "q5-semana"}
+        assert set(record["details"]) == {f"extraction:{NEW}", "q5-boss", "q5-week"}
         assert json.loads(log.read_text(encoding="utf-8").splitlines()[0])["metrics"] == record["metrics"]
         assert run_log.read_runs(log)[0]["stage"] == "ingestion"

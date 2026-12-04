@@ -2,11 +2,11 @@
 
 A development tool, not part of the app: real documents have no answer key. See README ("Evaluate the extraction").
 
-    uv run scripts/quality/evals/evaluate_extraction.py lamanija                  table per document (worst first), detail, totals
-    uv run scripts/quality/evals/evaluate_extraction.py lamanija --doc <id>       full detail of one document
-    uv run scripts/quality/evals/evaluate_extraction.py lamanija --out run.json   also save the result as JSON
-    uv run scripts/quality/evals/evaluate_extraction.py lamanija --model <name>   say which model made the commitments; the run is logged
-    uv run scripts/quality/evals/evaluate_extraction.py lamanija --no-log         do not add the run to runs/metrics.jsonl
+    uv run scripts/quality/evals/evaluate_extraction.py globex                  table per document (worst first), detail, totals
+    uv run scripts/quality/evals/evaluate_extraction.py globex --doc <id>       full detail of one document
+    uv run scripts/quality/evals/evaluate_extraction.py globex --out run.json   also save the result as JSON
+    uv run scripts/quality/evals/evaluate_extraction.py globex --model <name>   say which model made the commitments; the run is logged
+    uv run scripts/quality/evals/evaluate_extraction.py globex --no-log         do not add the run to runs/metrics.jsonl
 
 Every full evaluation (not `--doc`) is appended to the run log (scripts/quality/run_log.py) with the dataset, the database file,
 the model named with `--model` (the stored commitments do not say which model made them) and a hash of the prompt file as
@@ -34,6 +34,7 @@ from scripts.quality import run_log  # noqa: E402
 from app.config import Settings  # noqa: E402
 from app.models import Catalog, Commitment  # noqa: E402
 from app.storage.sqlite import SqliteStore  # noqa: E402
+from scripts.companies import resolve_company  # noqa: E402
 
 
 @dataclass(frozen=True)
@@ -252,12 +253,13 @@ def log_run(results: list[DocumentResult], company: str, model: str, db_path: st
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("company")
+    parser.add_argument("company", nargs="?", help="folder under data/ (default: the single active company of data/companies.jsonl)")
     parser.add_argument("--doc", help="show the full detail of one document")
     parser.add_argument("--out", type=Path, help="save the result as JSON")
     parser.add_argument("--model", default="unspecified", help="name of the model that made the stored commitments, for the run log")
     parser.add_argument("--no-log", action="store_true", help="do not add the run to runs/metrics.jsonl")
     args = parser.parse_args(argv)
+    args.company = resolve_company(args.company)
 
     company_dir = ROOT / "data" / args.company
     if not company_dir.is_dir():

@@ -2,6 +2,9 @@
 
 Usage: uv run scripts/dataset/check_dataset.py [company ...] [--allow-pending]
 
+With no company it checks the active ones of `data/companies.jsonl` (the working set), and that every company folder
+under data/ is listed in that file.
+
 Formats are defined in docs/DATASET.md. Whether a text really contains each
 commitment is not checked here: that stays a manual review.
 """
@@ -18,6 +21,7 @@ sys.path.insert(0, str(ROOT))  # make `scripts` importable when this file is run
 from scripts.quality.chat_judge import content_words  # noqa: E402
 from scripts.dataset.chat_bank import check_company_chat_bank  # noqa: E402
 from scripts.dataset.retrieval_bank import check_company_bank  # noqa: E402
+from scripts.companies import read_companies, resolve_companies  # noqa: E402
 
 DATA_DIR = ROOT / "data"
 MIN_JUDGEABLE_WORDS = 3  # words of four letters or more a commitment's `what` needs for the judge of the chat to find it
@@ -222,12 +226,17 @@ def check_company(company_dir: Path, allow_pending: bool) -> tuple[list[str], li
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("companies", nargs="*", help="company folders under data/ (default: all)")
+    parser.add_argument("companies", nargs="*", help="company folders under data/ (default: the active ones of data/companies.jsonl)")
     parser.add_argument("--allow-pending", action="store_true", help="do not fail on expected files without a document yet")
     args = parser.parse_args()
 
-    names = args.companies or sorted(p.parent.name for p in DATA_DIR.glob("*/company.json"))
-    all_errors: list[str] = []
+    names = resolve_companies(args.companies)
+    listed = {e["company"] for e in read_companies()}
+    all_errors = [
+        f"data/companies.jsonl: data/{p.parent.name}/ is not listed"
+        for p in sorted(DATA_DIR.glob("*/company.json"))
+        if p.parent.name not in listed
+    ]
     for name in names:
         errors, warnings = check_company(DATA_DIR / name, args.allow_pending)
         all_errors += [f"[{name}] {e}" for e in errors]
