@@ -30,3 +30,6 @@ __pycache__/
 
 # Personal study roadmap (not part of the project)
 /docs/ai_engineer_study_roadmap.md
+
+# Temporary copies of the repo made by Claude Code for parallel work
+.claude/worktrees/
