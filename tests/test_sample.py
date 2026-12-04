@@ -2,11 +2,12 @@ import json
 from dataclasses import replace
 from datetime import date
 from pathlib import Path
+from typing import cast
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import ROOT, Settings
+from app.config import ROOT, Language, Settings
 from app.extraction.saved import find_saved_extraction
 from app.ingestion import ingest_document
 from app.ingestion.dataset import MAX_CONSECUTIVE_FAILURES, DatasetSource, load_dataset
@@ -15,6 +16,7 @@ from app.llm import LLMError
 from app.main import create_app
 from app.models import Catalog, Commitment, Document
 from app.storage.sqlite import SqliteStore
+from scripts.companies import read_companies
 
 COMPANY = ROOT / "data" / "globex"
 OWNER = "local"
@@ -90,6 +92,23 @@ def test_prepare_sample_loads_the_sample_with_its_commitments(settings: Settings
     assert len(store.list_commitments()) == saved_commitments() > 0
     assert (info.company, info.commitments_source, info.failed_documents) == ("Globex Games", "saved", 0)
     assert info.saved_extraction is not None and info.saved_extraction.id == SAVED["id"]
+
+
+@pytest.mark.parametrize("company", [e["company"] for e in read_companies()])
+def test_every_company_loads_as_the_sample_in_its_own_language(company: str, tmp_path: Path) -> None:
+    """Every company of data/companies.jsonl is in the Docker image, so each must start the app with its saved extraction."""
+    company_dir = ROOT / "data" / company
+    source = DatasetSource(company_dir)
+    saved = json.loads(find_saved_extraction(company_dir).read_text(encoding="utf-8"))
+    loaded = {d.id for d in source.documents()}
+    expected = sum(len(items) for doc_id, items in saved["documents"].items() if doc_id in loaded)
+    language = cast(Language, source.company["language"])
+    settings = Settings(llm_backend="fake", db_path=str(tmp_path / "app.db"), sample_company=company, language=language)
+    store = SqliteStore(settings.db_path, OWNER)
+    _, info = prepare_sample(settings, store, None)
+    assert len(store.list_documents()) == len(loaded)
+    assert len(store.list_commitments()) == expected > 0
+    assert (info.company, info.failed_documents) == (source.company["name"], 0)
 
 
 def test_prepare_sample_does_not_load_again_a_complete_store(settings: Settings, store: SqliteStore) -> None:
