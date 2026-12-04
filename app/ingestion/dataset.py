@@ -21,6 +21,7 @@ class CompanyInfo(TypedDict):
     id: str
     name: str
     description: str
+    language: str
     user_id: str
     reference_date: str
     held_out: list[str]
