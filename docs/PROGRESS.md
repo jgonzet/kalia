@@ -2,26 +2,25 @@
 
 ## Next
 
-Key path: an English demo in the README, with the whole app usable in English (chat page included). Items 1–4 only; everything after enriches it and does not block it.
+Key path: an English demo in the README, with the whole app usable in English (chat page included). Items 1–3 only; everything after enriches it and does not block it.
 
-1. #64 — Make the English company the default and move the README to it (`APP_LANGUAGE` and compose included, see the comment)
-2. #52 — Screenshots of the demo in the README (with the Claude answers of `docs/demo/answers.md`, labeled as such; the issue body still says API model and depends on #40 and #43, which no longer holds)
-3. #69 — Audit the whole codebase before tagging v0
-4. #53 — Tag v0
+1. #52 — Screenshots of the demo in the README (with the Claude answers of `docs/demo/answers.md`, labeled as such; the issue body still says API model and depends on #40 and #43, which no longer holds)
+2. #69 — Audit the whole codebase before tagging v0
+3. #53 — Tag v0
 
 Enrichment, in this order:
 
-5. #55 — Bind the published port to localhost only
-6. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
-7. #43 — Try the real backends with an API key
-8. #49 — Connecting an LLM provider as a one-line change
-9. #50 — Show in the page whether the LLM is configured and reachable
-10. #56 — Make the app's log messages visible: LLM failures and startup
-11. #59 — Audit the first-run path for errors of every kind
-12. #47 — Test the documented setup on another machine and person
-13. #39 — Decide what comes after V0
+4. #55 — Bind the published port to localhost only
+5. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
+6. #43 — Try the real backends with an API key
+7. #49 — Connecting an LLM provider as a one-line change
+8. #50 — Show in the page whether the LLM is configured and reachable
+9. #56 — Make the app's log messages visible: LLM failures and startup
+10. #59 — Audit the first-run path for errors of every kind
+11. #47 — Test the documented setup on another machine and person
+12. #39 — Decide what comes after V0
 
-Synced at: b666eee
+Synced at: ac04dfd
 
 This file is filled in with each /close-feature.
 
@@ -138,45 +137,6 @@ Older entries are in [PROGRESS_ARCHIVE.md](PROGRESS_ARCHIVE.md); both files are 
 **Tests:** none new; 271 tests pass. The page was used by hand in a browser: notice, questions 1 to 4, and a second look at the answers after the change of headings.
 
 **Issues:** closed #37. Opened #45 (date first in each line of the answer, with the weekday) and #46 (decide whether the chat prompt includes the org chart); the relative dates of the extractor went as a comment on #26.
-
-## 2026-11-29 — Globex Games, the English sample company
-
-**Purpose:** work on #61. The demo is for an English-speaking audience, and the only sample company, `lamanija`, is in Spanish: an English answer quoting Spanish commitments mixes both languages. Along the way the dataset lost its text hash and `docs/DATASET.md` was split and completed.
-
-**Input:** `data/lamanija/` (story, catalog, 25 `expected` files and documents, acceptance questions); the extraction request files of the manual flow.
-
-**Output:**
-- `data/globex/`: Globex Games, with `company.json`, catalog, `ORGCHART.md`, `story.md`, 25 `expected` files and documents (`globex-0025` held out), `questions.jsonl` (Q1 to Q5) and `extracted/20261129-claudesubagent.json` (24 documents, 73 commitments).
-- `language` in every `company.json` (`lamanija`: `es`, `globex`: `en`), required by `check_dataset.py`.
-- `check_dataset.py` without `--stamp` and without `text_sha256` in any `expected` file.
-- `docs/QUESTION_BANKS.md`, the two question banks moved out of `docs/DATASET.md` and condensed. `docs/DATASET.md` went from about 5,200 words to 1,100, with an "Adding a company" section and the gaps a test found filled in.
-- `check_dataset.py` also checks the catalog fields, id prefixes, the user and held-out documents, the user as a participant, and the acceptance questions.
-- `data/generation/` writes in the company's `language` (English email headers included), and its session prompt no longer names `lamanija`.
-
-**Logic:**
-1. Globex is `lamanija` translated (see "The English demo uses a second company, translated from `lamanija`"). Ids keep their numbers under the `globex-` prefix; who promises what to whom and every due date are unchanged. Only the texts, names and the CEO's tone changed: Hank Scorpio is the CEO, Frank Grimes the user, Lenny Leonard his boss, and the projects are El Barto, Canyonero, Itchy & Scratchy Land and Whacking Day.
-2. The `expected` files were built by a script from `lamanija`'s with the text fields translated, then each document was written from its Spanish original and its `expected` file. Every `due_text` appears in its text.
-3. An audit recomputed the answers of the 11 acceptance questions from the `expected` files with the rules of the term table (all match), checked that each named weekday and date agrees with `due`, that every mention points to an earlier commitment that the text names, that every speaker and email address is a participant, and that the app loads the company.
-4. The saved extraction was made by a Claude Sonnet 5.5 subagent given only the three request files of the manual flow, framed as a fair benchmark: it was asked not to read the answer keys. It matched 71 of 73 expected commitments with 2 extra; `lamanija`'s manual Claude extraction matched 70 of 73.
-5. `language` tells each company's data language (see "Each company states the language of its data in `company.json`"). The hash is gone (see "No text hash in the dataset: git is the record of edited texts"); the rule it enforced stays in `CLAUDE.md`.
-6. To test `docs/DATASET.md`, a subagent created a small company from the docs alone, without looking at the existing ones. It passed the check, and the 12 points where it had to guess or read code became additions to the doc, except two: the generator rules only asked for Spanish, and several rules of the doc were not checked; both were fixed too.
-
-**Important assumptions:**
-- The subagent's isolation from the answer keys is by instruction only: it ran inside the repo and confirmed it read nothing else; real errors in its answers agree with that, but it cannot be verified.
-- The description of Globex keeps "Argentine", on purpose (the owner's style).
-- "Profesor Frink" became "Professor Frink". The `what` of a commitment has no pronouns ("send the list", not "send him the list"), so nobody's gender has to be assumed; who receives it is in `to_whom`.
-- Two `what` were lengthened to keep three words of four letters or more for the chat judge (`globex-0015-c4`, `globex-0018-c2`), and `globex-0020-c2`'s `due_text` is the first person the text uses ("as soon as I set it up").
-- Question ids are in English (`q1-lenny`, `q2-week`, `q3-scorpio`, `q4-boss`, `q5-boss`, `q5-week`); `lamanija`'s stay in Spanish.
-- Scorpio's lines were rewritten to fit the character (generous, enthusiastic, "Want some cream?"), so `story.md` now says he is generous but wants a budget ceiling on the prototype; no commitment changed.
-- `globex-0003` does not name its project in the text, as its Spanish original.
-- The question banks are not translated (#62 and #68), so `evaluate_retrieval.py globex` has only the acceptance questions: it loses nothing but brings extra commitments to 10 of 13 questions, since the rules only understand Spanish phrases (#62). — Resolved 2026-12-01: #62 added the English rules and the retrieval bank of `globex`; `evaluate_retrieval.py globex` is exact on its 13 acceptance questions. The chat bank is still missing (#68).
-- Not touched: the README and the Dockerfile still present `lamanija` as the sample (#64).
-
-**Location:** `data/globex/`, `data/lamanija/company.json`, `data/lamanija/expected/`, `scripts/dataset/check_dataset.py`, `docs/DATASET.md`, `docs/QUESTION_BANKS.md`, `docs/SPEC.md`, `README.md`, `CLAUDE.md`, `data/generation/`, docstrings of the bank scripts and the chat judge. Commits `2945b23`, `001ba66`, `ad3c637`, `09b13e1`, `2cc4eec`, `1a330af`, `1f6c87b`, `432b66b`.
-
-**Tests:** 295 tests pass; no test was added or changed (none depended on the hash). `check_dataset.py` has no unit tests: each new check was confirmed to fire by breaking a copy of `globex` one rule at a time (11 cases), in a throwaway script. `check_dataset.py` passes for both companies. The app loads `globex` with the default `COMMITMENTS_SOURCE=saved` (73 commitments, reference date 2026-10-12). The GitHub CI was not run (it needs a push).
-
-**Issues:** closed #61.
 
 ## 2026-12-01 — The retrieval rules understand English questions
 
@@ -308,3 +268,40 @@ Older entries are in [PROGRESS_ARCHIVE.md](PROGRESS_ARCHIVE.md); both files are 
 **Tests:** `tests/test_answering.py` (both languages have the same keys; `/page-texts` answers the language of the app) and `tests/test_sample.py` (`/sample` carries the example questions; `/company` describes the sample, with the user and the managers, and is empty without one; `/documents/<id>` gives the text, 404 for an unknown id). Both smoke tests check the new endpoints. What the page does on a click has no test (#73): it was walked once with headless Chrome over six cases (English, Spanish, no company, extraction at startup, LLM down, server error), all as expected.
 
 **Issues:** closed #60. Opened #73.
+
+## 2026-12-03 — Globex is the default company, and the scripts read which companies to work on from a file
+
+**Purpose:** #64: make the English company (Globex Games) the one the demo shows and the app uses by default, with both companies in the Docker image, and stop naming `lamanija` by hand in the scripts and the CI, so switching company or language is one change. Includes a review of the whole change and the fixes it found.
+
+**Input:** `data/companies.jsonl` (new); the `language` of each `data/<company>/company.json`; `APP_LANGUAGE` and `SAMPLE_COMPANY`.
+
+**Output:**
+- `data/companies.jsonl` lists the companies with an `active` flag; both are active. `scripts/companies.py` reads it. Format in `docs/DATASET.md`.
+- The scripts take the company as an optional argument: with none, the checks (`check_dataset.py`, `evaluate_retrieval.py`, `smoke_test.py`) run over every active company, and the one-company scripts use the single active one or ask for a name. The CI has one `evaluate_retrieval.py` line without a company.
+- `APP_LANGUAGE` defaults to `en`. The image sets `SAMPLE_COMPANY=globex` and `APP_LANGUAGE=en` and carries both companies.
+- `build_prompt`, `LLMAnswerer`, `answer_from_commitments` and `due_state` require the language; `PROMPT_PATH`, `NO_PROJECT`, `DEGRADED_TEXT` and `TOO_LONG_TEXT` are gone.
+- `evaluate_extraction.py` says which company the database holds when it is not the one asked for, instead of a `KeyError`.
+- README, `docs/DATASET.md`, `docs/MEASUREMENTS.md`, `docs/demo/answers.md` and `.env.example` follow Globex as the default.
+- Decisions: "The companies the scripts and the CI act on are listed in `data/companies.jsonl`; both are active", "The answering code takes the language as a required argument", "The Docker image sets the sample company; the app does not read the list of companies", and the note "Refined 2026-12-03" on "The language of the app is the `APP_LANGUAGE` setting".
+
+**Logic:**
+1. Two different things decide a company: `data/companies.jsonl` says which companies are checked on every change; `SAMPLE_COMPANY` (set by the `Dockerfile`) says which one the app loads into its database at startup. The image carries the files of both, but the database holds one at a time (several at once is #66).
+2. A script resolves its company in this order: the name on the command line, else the active ones. Scripts that start the app or build the chat take the language from that company's `company.json`, not from the environment, so a company never runs in the other language.
+3. The app checks that `APP_LANGUAGE` and the sample's language agree only when it loads the sample itself; a company loaded by hand with `load_dataset.py` is not checked (README, "Known limitations"; storing each company's language is noted in #66).
+4. The Docker smoke test asks the running container which company it loaded, checks that it is active in the list, and starts the container again in the other language to see it refuse to start.
+
+**Important assumptions:**
+- `check_dataset.py` fails if a folder of `data/` with a `company.json` is not listed in `data/companies.jsonl`, so a new company cannot be left out of the list by accident.
+- `evaluate_extraction.py` tells the company of the database by the prefix of the people's ids (`<company>-pNN`).
+- The scripts ignore `APP_LANGUAGE` from the environment: the language is the company's.
+- `save_extraction.py` still requires the company, since its argument is followed by a list of files and it writes into the company's folder.
+- `evaluate_chat.py`, `chat_bank.py`, `measure_latency.py`, their usage examples, the README and `docs/MEASUREMENTS.md` commands, and `tests/test_evaluate_chat.py` and `tests/test_measure_latency.py` stay on `lamanija`: it is the only company with a chat bank (#68, with a comment listing them).
+- The README keeps `lamanija` in the extraction evaluation steps (its reference numbers are of `lamanija`) and in the bank sensitivity check (its text lists Spanish phrases).
+- The README example is the Edna question answered by Claude Sonnet 5.5 (`docs/demo/answers.md`), as the decision on the demo answers set.
+- Someone running the app outside Docker with `SAMPLE_COMPANY=lamanija` and no `APP_LANGUAGE` now gets a startup error, since the default is `en`; the error says to set both.
+
+**Location:** `data/companies.jsonl`, `scripts/companies.py`, `.github/workflows/ci.yml`, `app/config.py`, `app/answering/` (`prompt.py`, `llm_answerer.py`, `ordering.py`), `Dockerfile`, `.env.example`, every script under `scripts/` that takes a company, `scripts/quality/checks/smoke_test.py`, `smoke_test_docker.py`, `scripts/quality/evals/evaluate_chat.py`, `evaluate_ingestion.py`, `evaluate_extraction.py`, `README.md`, `docs/DATASET.md`, `docs/MEASUREMENTS.md`, `docs/demo/answers.md`. Commits `0e00f79`, `8a17f78`, `6c9970c`, `73504fa`, `9257b7c`, `ac04dfd` (code) and `acd0724`, `7a47eb8`, `423724a` (docs).
+
+**Tests:** `tests/test_companies.py` (new: the errors of the file and how a company is resolved); `tests/test_sample.py` (moved to Globex, plus a test that every company of the list loads as the sample in its own language); `tests/test_saved_extraction.py` and `tests/test_evaluate_ingestion.py` moved to Globex; `tests/test_answering.py` passes the language explicitly. 329 tests pass, and every CI command was run on the final state: the dataset check, the judge check, the retrieval check and the smoke test on both companies, and the Docker smoke test. La Manija was also started as the sample by hand in Spanish: it loads its saved extraction and answers "esta semana" as before.
+
+**Issues:** closed #64. Opened #74.

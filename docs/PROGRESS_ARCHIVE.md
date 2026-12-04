@@ -635,3 +635,42 @@ Decisions recorded: "Today is `REFERENCE_DATE`, else the system date" (replaces 
 **Tests:** 295 tests pass. `tests/test_saved_extraction.py` is new (11 tests: names to ids, an unknown name, a document that is not in the file, the shipped file without problems, no file, the newest of several, header errors, a broken file); the two tests of the removed reader were replaced by these, and `tests/test_sample.py` now checks the `saved` source and the `/sample` fields. The Docker smoke test passed after the change to the loader; it was not run again after the last edit, which only changed how the file is picked. The GitHub CI was not run (it needs a push).
 
 **Issues:** closed #58. Opened #67 (a settings panel in the chat page for the LLM and extraction options, after V0).
+
+## 2026-11-29 — Globex Games, the English sample company
+
+**Purpose:** work on #61. The demo is for an English-speaking audience, and the only sample company, `lamanija`, is in Spanish: an English answer quoting Spanish commitments mixes both languages. Along the way the dataset lost its text hash and `docs/DATASET.md` was split and completed.
+
+**Input:** `data/lamanija/` (story, catalog, 25 `expected` files and documents, acceptance questions); the extraction request files of the manual flow.
+
+**Output:**
+- `data/globex/`: Globex Games, with `company.json`, catalog, `ORGCHART.md`, `story.md`, 25 `expected` files and documents (`globex-0025` held out), `questions.jsonl` (Q1 to Q5) and `extracted/20261129-claudesubagent.json` (24 documents, 73 commitments).
+- `language` in every `company.json` (`lamanija`: `es`, `globex`: `en`), required by `check_dataset.py`.
+- `check_dataset.py` without `--stamp` and without `text_sha256` in any `expected` file.
+- `docs/QUESTION_BANKS.md`, the two question banks moved out of `docs/DATASET.md` and condensed. `docs/DATASET.md` went from about 5,200 words to 1,100, with an "Adding a company" section and the gaps a test found filled in.
+- `check_dataset.py` also checks the catalog fields, id prefixes, the user and held-out documents, the user as a participant, and the acceptance questions.
+- `data/generation/` writes in the company's `language` (English email headers included), and its session prompt no longer names `lamanija`.
+
+**Logic:**
+1. Globex is `lamanija` translated (see "The English demo uses a second company, translated from `lamanija`"). Ids keep their numbers under the `globex-` prefix; who promises what to whom and every due date are unchanged. Only the texts, names and the CEO's tone changed: Hank Scorpio is the CEO, Frank Grimes the user, Lenny Leonard his boss, and the projects are El Barto, Canyonero, Itchy & Scratchy Land and Whacking Day.
+2. The `expected` files were built by a script from `lamanija`'s with the text fields translated, then each document was written from its Spanish original and its `expected` file. Every `due_text` appears in its text.
+3. An audit recomputed the answers of the 11 acceptance questions from the `expected` files with the rules of the term table (all match), checked that each named weekday and date agrees with `due`, that every mention points to an earlier commitment that the text names, that every speaker and email address is a participant, and that the app loads the company.
+4. The saved extraction was made by a Claude Sonnet 5.5 subagent given only the three request files of the manual flow, framed as a fair benchmark: it was asked not to read the answer keys. It matched 71 of 73 expected commitments with 2 extra; `lamanija`'s manual Claude extraction matched 70 of 73.
+5. `language` tells each company's data language (see "Each company states the language of its data in `company.json`"). The hash is gone (see "No text hash in the dataset: git is the record of edited texts"); the rule it enforced stays in `CLAUDE.md`.
+6. To test `docs/DATASET.md`, a subagent created a small company from the docs alone, without looking at the existing ones. It passed the check, and the 12 points where it had to guess or read code became additions to the doc, except two: the generator rules only asked for Spanish, and several rules of the doc were not checked; both were fixed too.
+
+**Important assumptions:**
+- The subagent's isolation from the answer keys is by instruction only: it ran inside the repo and confirmed it read nothing else; real errors in its answers agree with that, but it cannot be verified.
+- The description of Globex keeps "Argentine", on purpose (the owner's style).
+- "Profesor Frink" became "Professor Frink". The `what` of a commitment has no pronouns ("send the list", not "send him the list"), so nobody's gender has to be assumed; who receives it is in `to_whom`.
+- Two `what` were lengthened to keep three words of four letters or more for the chat judge (`globex-0015-c4`, `globex-0018-c2`), and `globex-0020-c2`'s `due_text` is the first person the text uses ("as soon as I set it up").
+- Question ids are in English (`q1-lenny`, `q2-week`, `q3-scorpio`, `q4-boss`, `q5-boss`, `q5-week`); `lamanija`'s stay in Spanish.
+- Scorpio's lines were rewritten to fit the character (generous, enthusiastic, "Want some cream?"), so `story.md` now says he is generous but wants a budget ceiling on the prototype; no commitment changed.
+- `globex-0003` does not name its project in the text, as its Spanish original.
+- The question banks are not translated (#62 and #68), so `evaluate_retrieval.py globex` has only the acceptance questions: it loses nothing but brings extra commitments to 10 of 13 questions, since the rules only understand Spanish phrases (#62). — Resolved 2026-12-01: #62 added the English rules and the retrieval bank of `globex`; `evaluate_retrieval.py globex` is exact on its 13 acceptance questions. The chat bank is still missing (#68).
+- Not touched: the README and the Dockerfile still present `lamanija` as the sample (#64).
+
+**Location:** `data/globex/`, `data/lamanija/company.json`, `data/lamanija/expected/`, `scripts/dataset/check_dataset.py`, `docs/DATASET.md`, `docs/QUESTION_BANKS.md`, `docs/SPEC.md`, `README.md`, `CLAUDE.md`, `data/generation/`, docstrings of the bank scripts and the chat judge. Commits `2945b23`, `001ba66`, `ad3c637`, `09b13e1`, `2cc4eec`, `1a330af`, `1f6c87b`, `432b66b`.
+
+**Tests:** 295 tests pass; no test was added or changed (none depended on the hash). `check_dataset.py` has no unit tests: each new check was confirmed to fire by breaking a copy of `globex` one rule at a time (11 cases), in a throwaway script. `check_dataset.py` passes for both companies. The app loads `globex` with the default `COMMITMENTS_SOURCE=saved` (73 commitments, reference date 2026-10-12). The GitHub CI was not run (it needs a push).
+
+**Issues:** closed #61.

@@ -90,6 +90,7 @@ Chose: `COMMITMENTS_SOURCE` is `saved` (the default) or `extraction`. `saved` lo
 Rejected: keeping `expected` as a source (no real use has an answer key, and the demo would show an idealized answer instead of what an extraction gives, errors included).
 Why: the saved extraction is Claude's, 70 of the 73 expected commitments (README, "Evaluate the extraction").
 Source: issue #58, commit c37f07b.
+Superseded 2026-12-03 in part: the image copies the saved extraction of both companies (see "The Docker image sets the sample company..."). The rest holds.
 
 ## A saved extraction is a JSON file of names, in `data/<company>/extracted/`
 Date: 2026-11-13
@@ -152,6 +153,7 @@ Rejected: a loader run on the host (the container stays empty); extracting by de
 Source: issue #36, `app/ingestion/sample.py`.
 Refined 2026-10-21: it loads whenever a document of the sample is missing from the database, not only when it is empty, so an interrupted load is completed on the next start.
 Superseded 2026-11-13 in part: the commitments come from a saved extraction by default, not from the `expected` files (see "The sample's commitments come from a saved real extraction..."). The rest holds.
+Superseded 2026-12-03 in part: the image sets `globex` and carries both companies (see "The Docker image sets the sample company..."). The rest holds.
 
 ## The database lives and dies with the container
 Date: 2026-10-21
@@ -233,6 +235,7 @@ Rejected: leaving both checks to be run by hand before pushing (a regression of 
 Why: the cost is a few seconds per push; the price is that a deliberate change of the dataset must also update the bank or declare the gap.
 Source: issue #17, commit 154d70a.
 Refined 2026-10-20: `ci.yml` also runs `scripts/check_chat_judge.py`, which uses a made-up company defined in the script, so it needs no dataset and no LLM, and fails if the judge of the chat stops telling apart the ways an answer goes wrong (issue #16).
+Superseded 2026-12-03 in part: both checks run over the active companies of `data/companies.jsonl` (see "The companies the scripts and the CI act on..."). The rest holds.
 
 ## The retrieval is measured on a database built from the `expected` files, not on the extracted commitments
 Date: 2026-10-15
