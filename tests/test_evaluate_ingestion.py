@@ -14,6 +14,7 @@ from app.models import Catalog, Commitment, Document
 from scripts.quality.evals.evaluate_extraction import load_answer_keys
 from scripts.quality.evals.evaluate_ingestion import (
     Outcome,
+    QuestionOutcome,
     Reading,
     acceptance_questions,
     base_documents,
@@ -67,7 +68,7 @@ def run(extractor: ScriptedExtractor | None = None, llm: object | None = None) -
     return run_check(COMPANY_DIR, extractor or ScriptedExtractor(), llm or EchoLLM(), settings, log=lambda _: None)  # type: ignore[arg-type]
 
 
-def by_id(outcome: Outcome) -> dict[str, "object"]:
+def by_id(outcome: Outcome) -> dict[str, QuestionOutcome]:
     return {q.id: q for q in outcome.questions}
 
 
@@ -106,7 +107,7 @@ class TestExtractionStage:
         assert len(outcome.extraction.missing) == 1
         for q in outcome.questions:
             assert (q.after.retrieval_lost, q.after.answer_lost) == (0, 0)
-        assert by_id(outcome)["q5-week"].after.wanted == 0  # type: ignore[attr-defined]
+        assert by_id(outcome)["q5-week"].after.wanted == 0
 
     def test_an_extra_commitment_shows_in_extraction_and_in_retrieval_not_in_storage(self) -> None:
         catalog = DatasetSource(COMPANY_DIR).catalog()
@@ -117,14 +118,14 @@ class TestExtractionStage:
         assert len(outcome.extraction.extra) == 1 and not outcome.extraction.missing
         assert outcome.storage.new_lost == 0 and outcome.storage.returned == outcome.storage.stored == 3
         boss = by_id(outcome)["q5-boss"]
-        assert boss.after.retrieval_lost == 0  # type: ignore[attr-defined]
+        assert boss.after.retrieval_lost == 0
 
     def test_a_wrong_due_date_shows_in_extraction_and_takes_the_commitment_out_of_the_week(self) -> None:
         later: Tweak = lambda c: [replace(c[0], due=c[0].due + timedelta(days=365)), *c[1:]]  # type: ignore[operator]  # noqa: E731
         outcome = run(ScriptedExtractor({NEW: later}))
         assert sum(not m.due_ok for m in outcome.extraction.matches) == 1
-        assert by_id(outcome)["q5-week"].after.retrieval_lost == 1  # type: ignore[attr-defined]
-        assert by_id(outcome)["q5-boss"].after.retrieval_lost == 0  # type: ignore[attr-defined]
+        assert by_id(outcome)["q5-week"].after.retrieval_lost == 1
+        assert by_id(outcome)["q5-boss"].after.retrieval_lost == 0
 
     def test_a_failed_extraction_of_the_new_document_counts_everything_as_missing_and_stores_nothing(self) -> None:
         outcome = run(ScriptedExtractor(failing={NEW}))
