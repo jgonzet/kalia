@@ -46,6 +46,12 @@ def test_latest_version_of_each_question_is_the_one_measured(tmp_path: Path) -> 
     assert {q["id"]: q["version"] for q in ev.load_latest_questions(path)} == {"q1": "v2", "q2": "v1"}
 
 
+def test_version_ten_of_a_question_is_measured_over_version_nine(tmp_path: Path) -> None:
+    path = tmp_path / "questions.jsonl"
+    path.write_text('{"id": "q", "version": "v10"}\n{"id": "q", "version": "v9"}\n', encoding="utf-8")
+    assert [q["version"] for q in ev.load_latest_questions(path)] == ["v10"]
+
+
 def test_a_question_without_after_held_out_or_category_is_still_measured() -> None:
     questions = [{"id": "q", "version": "v1", "question": "?", "expected": ["a"]}]  # fields a hand-written file might lack
     results = ev.measure_suite(questions, {"initial": FixedRetriever(["a"]), "after": FixedRetriever([])})  # type: ignore[arg-type]

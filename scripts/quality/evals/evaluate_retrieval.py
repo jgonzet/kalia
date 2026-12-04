@@ -41,7 +41,7 @@ from app.ingestion.dataset import DatasetSource  # noqa: E402
 from app.models import Catalog, Commitment  # noqa: E402
 from app.storage.sqlite import SqliteStore  # noqa: E402
 from scripts.quality.evals.evaluate_extraction import load_answer_keys  # noqa: E402
-from scripts.dataset.retrieval_bank import AfterHeldOut  # noqa: E402
+from scripts.dataset.retrieval_bank import AfterHeldOut, version_number  # noqa: E402
 from scripts.companies import resolve_companies  # noqa: E402
 
 OWNER_ID = "evaluation"
@@ -125,7 +125,7 @@ def load_latest_questions(path: Path) -> list[QuestionRecord]:
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip():
             question = cast(QuestionRecord, json.loads(line))
-            if question["id"] not in latest or question["version"] > latest[question["id"]]["version"]:
+            if question["id"] not in latest or version_number(question["version"]) > version_number(latest[question["id"]]["version"]):
                 latest[question["id"]] = question
     return list(latest.values())
 

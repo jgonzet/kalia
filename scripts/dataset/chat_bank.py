@@ -26,7 +26,7 @@ from typing import TypedDict, cast
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))  # make `scripts` importable when this file is run by path
 
-from scripts.dataset.retrieval_bank import Cond, Context, Row, load_context, load_rows, load_specs, read_jsonl  # noqa: E402
+from scripts.dataset.retrieval_bank import Cond, Context, Row, load_context, load_rows, load_specs, read_jsonl, version_number  # noqa: E402
 from scripts.companies import resolve_company  # noqa: E402
 
 DATA_DIR = ROOT / "data"
@@ -83,7 +83,7 @@ def latest(records: list[ChatRecord]) -> list[ChatRecord]:
     """Keep, for each question id, its highest version."""
     best: dict[str, ChatRecord] = {}
     for record in records:
-        if record["id"] not in best or record["version"] > best[record["id"]]["version"]:
+        if record["id"] not in best or version_number(record["version"]) > version_number(best[record["id"]]["version"]):
             best[record["id"]] = record
     return list(best.values())
 

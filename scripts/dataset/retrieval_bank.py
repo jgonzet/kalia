@@ -34,6 +34,11 @@ BANK_FILE = "retrieval_bank.jsonl"
 FIRST_VERSION = "v1"
 
 
+def version_number(version: str) -> int:
+    """The number of a question version (`v2` is 2), so `v10` comes after `v9`, which comparing the texts gets wrong."""
+    return int(version.removeprefix("v"))
+
+
 class AfterHeldOut(TypedDict):
     document: str
     expected: list[str]

@@ -155,6 +155,11 @@ def test_the_latest_version_of_each_question_is_the_one_kept() -> None:
     assert sorted((r["id"], r["version"]) for r in kept) == [("a", "v2"), ("b", "v1")]
 
 
+def test_version_ten_is_later_than_version_nine() -> None:
+    kept = latest([record("a", "v9"), record("a", "v10"), record("a", "v2")])
+    assert [r["version"] for r in kept] == ["v10"]
+
+
 # --- the check used by check_dataset.py ---
 
 
