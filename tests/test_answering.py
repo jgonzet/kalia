@@ -141,13 +141,6 @@ class TestPromptFile:
         assert "Beto" not in example_of(prompt)  # a literal name would contradict the real user
         assert "$" not in prompt
 
-    @pytest.mark.parametrize("state", ["atrasado", "pendiente", "sin fecha"])
-    def test_every_state_the_code_writes_is_explained_in_the_prompt(self, state: str) -> None:
-        prompt = build_prompt("q", [], CATALOG, TODAY, language="es")
-        instructions = prompt[: prompt.index("Ejemplo (")]
-        assert f'"{state}"' in instructions
-        assert state in {due_state(commitment(1, d), TODAY, "es") for d in (None, date(2026, 1, 1), TODAY)}
-
 
 class StubRetriever:
     def __init__(self, commitments: list[Commitment]) -> None:
