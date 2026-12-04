@@ -1,3 +1,5 @@
+import os
+import re
 from datetime import date
 from pathlib import Path
 
@@ -6,14 +8,19 @@ import pytest
 import app.config as config
 from app.config import Settings
 
-ENV_VARS = ("LLM_BACKEND", "LLM_BASE_URL", "LLM_CONTEXT_TOKENS", "LLM_MODEL", "LLM_API_KEY", "REFERENCE_DATE", "DB_PATH", "SAMPLE_COMPANY", "APP_LANGUAGE", "COMMITMENTS_SOURCE")
+# The variables the app reads besides the LLM ones, which are removed by their pattern (`LLM_*` and `<TASK>_LLM_*`).
+ENV_VARS = ("REFERENCE_DATE", "DB_PATH", "OWNER_ID", "SAMPLE_COMPANY", "APP_LANGUAGE", "COMMITMENTS_SOURCE")
 
 
 @pytest.fixture(autouse=True)
 def clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Remove every variable the app reads, so the tests do not depend on the shell they run in."""
     monkeypatch.setattr(config, "ENV_FILES", ())
     for name in ENV_VARS:
         monkeypatch.delenv(name, raising=False)
+    for name in list(os.environ):
+        if re.fullmatch(r"(?:[A-Z][A-Z0-9]*_)?LLM_[A-Z0-9_]+", name):
+            monkeypatch.delenv(name)
 
 
 def test_defaults_when_nothing_is_set() -> None:
