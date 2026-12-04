@@ -291,7 +291,7 @@ def evaluate_company(company: str, args: argparse.Namespace) -> int:
     if not company_dir.is_dir():
         print(f"no dataset at {company_dir}")
         return 1
-    wanted =list(SUITE_FILES) if args.suite == "all" else [args.suite]
+    wanted = list(SUITE_FILES) if args.suite == "all" else [args.suite]
     suites = [s for s in wanted if (company_dir / SUITE_FILES[s]).exists()]
     for missing in sorted(set(wanted) - set(suites)):
         print(f"skipping {missing}: {SUITE_FILES[missing]} does not exist")
