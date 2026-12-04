@@ -2,8 +2,8 @@
 
 Usage: uv run scripts/dataset/check_dataset.py [company ...] [--allow-pending]
 
-With no company it checks the active ones of `data/companies.jsonl` (the working set), and that every company folder
-under data/ is listed in that file.
+With no company it checks the active ones of `data/companies.jsonl` (the working set). Either way it also checks that
+every company folder under data/ is listed in that file.
 
 Formats are defined in docs/DATASET.md. Whether a text really contains each
 commitment is not checked here: that stays a manual review.
