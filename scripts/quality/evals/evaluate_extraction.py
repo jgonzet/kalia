@@ -271,6 +271,14 @@ def main(argv: list[str]) -> int:
     if catalog is None:
         print(f"{settings.db_path} has no catalog; run scripts/operate/load_dataset.py first")
         return 1
+    # Ids carry the company as prefix (docs/DATASET.md): a catalog of another company would fail on the first name.
+    stored_companies = sorted({p.id.rsplit("-p", 1)[0] for p in catalog.people})
+    if stored_companies != [args.company]:
+        print(
+            f"{settings.db_path} holds the catalog of {', '.join(stored_companies)}, not {args.company}: "
+            f"load {args.company} there or point DB_PATH at its database"
+        )
+        return 1
     stored_ids = {d.id for d in store.list_documents()}
     keys = load_answer_keys(company_dir, catalog)
     results = evaluate(keys, store.list_commitments(), stored_ids)
