@@ -21,8 +21,9 @@ from typing import Any
 import httpx
 
 ROOT = Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(ROOT))  # make `scripts` importable
+sys.path.insert(0, str(ROOT))  # make `app` and `scripts` importable
 
+from app.extraction.saved import find_saved_extraction  # noqa: E402
 from scripts.companies import active_companies  # noqa: E402
 
 PROJECT = "kalia-smoke"
@@ -100,7 +101,7 @@ def check_sample(base_url: str, company: str) -> None:
     """Check that the sample was loaded by itself, says so, and that "today" is the sample's date, not the system's."""
     company_dir = ROOT / "data" / company
     info = read_json(company_dir / "company.json")
-    saved = read_json(next((company_dir / "extracted").glob("*.json")))
+    saved = read_json(find_saved_extraction(company_dir))  # the file the app loads
     sample = httpx.get(f"{base_url}/sample", timeout=5.0).json()
     assert sample == {
         "loaded": True,
