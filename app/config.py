@@ -167,8 +167,6 @@ def _check_llm_variable_names() -> None:
             raise ValueError(f"{name} is not an LLM variable, expected {prefix + '_' if prefix else ''}LLM_ plus one of {', '.join(LLM_VARIABLES)}")
 
 
-# dataclass: Python writes the boilerplate that builds the class from its fields.
-# frozen=True: values can't be changed after a Settings object is created.
 @dataclass(frozen=True)
 class Settings:
     llm_backend: LLMBackend = "ollama"
@@ -198,13 +196,11 @@ class Settings:
             raise ValueError(f"unknown LLM task {task!r}, expected one of {', '.join(LLM_TASKS)}")
         return self.task_llms.get(task) or self.default_llm()
 
-    # property: use it like a field, `settings.today`, without parentheses.
     @property
     def today(self) -> date:
         """The date the app treats as "today": the reference date if set, else the system date."""
         return self.reference_date or date.today()
 
-    # classmethod: called on the class itself, `Settings.from_env()`, to create a new Settings.
     @classmethod
     def from_env(cls) -> "Settings":
         """Build settings from the environment (after loading the env files); empty or missing variables fall back to defaults.
