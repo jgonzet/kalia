@@ -84,7 +84,7 @@ If something is not necessary for the core flow or for the design constraints ab
 
 - **Catalog:** one fictional company per dataset (two datasets: `lamanija`, and `globex` with the same commitments in English, its own names and tone, for the demo), its active projects (name, description, status, deadline), its people (name, role, area, hierarchy level, reports to), and the protagonist user.
 - **Documents:** 25 documents written for the fictional company, mixing the three types (email, meeting transcript, chat), each with date and participants. Most are short; two meeting transcripts are longer (up to about 1200 words) to exercise long inputs.
-- **Content language:** Spanish; the English demo uses a second company with the same commitments in English (`docs/DATASET.md`).
+- **Content language:** English for `globex`, the default company and the one the demo shows; Spanish for `lamanija`, which has the same commitments (`docs/DATASET.md`). The app works in one language at a time (`APP_LANGUAGE`).
 - **Acceptance questions:**
   1. What did I commit to a given person, and what did that person commit to me, and by when?
   2. Which commitments are due this week?
