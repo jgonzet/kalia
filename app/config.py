@@ -183,7 +183,7 @@ class Settings:
     db_path: str = "kalia.db"
     owner_id: str = "local"
     sample_company: str | None = None
-    language: Language = "es"
+    language: Language = "en"
     commitments_source: CommitmentsSource = "saved"
 
     def default_llm(self) -> LLMSettings:

@@ -26,8 +26,6 @@ TOO_LONG_TEXTS: dict[Language, str] = {
         "These are the ones related to your question; try asking about one person or one week."
     ),
 }
-DEGRADED_TEXT = DEGRADED_TEXTS["es"]
-TOO_LONG_TEXT = TOO_LONG_TEXTS["es"]
 
 
 class LLMAnswerer:
@@ -41,7 +39,8 @@ class LLMAnswerer:
         today: date,
         prompt: Path | None = None,
         context_tokens: int | None = None,
-        language: Language = "es",
+        *,
+        language: Language,
     ) -> None:
         self._llm = llm
         self._retriever = retriever
@@ -56,7 +55,7 @@ class LLMAnswerer:
         catalog = self._store.load_catalog()
         commitments = self._retriever.retrieve(question, catalog)
         return answer_from_commitments(
-            self._llm, question, commitments, catalog, self._today, self._prompt, self._context_tokens, self._language
+            self._llm, question, commitments, catalog, self._today, self._prompt, self._context_tokens, language=self._language
         )
 
 
@@ -68,7 +67,8 @@ def answer_from_commitments(
     today: date,
     prompt: Path | None = None,
     context_tokens: int | None = None,
-    language: Language = "es",
+    *,
+    language: Language,
 ) -> Answer:
     """Return the LLM's answer to the question from the given commitments, whichever way they were chosen.
 
@@ -77,7 +77,7 @@ def answer_from_commitments(
     texts are those of `language`.
     """
     people = person_names(catalog)
-    text_prompt = build_prompt(question, commitments, catalog, today, prompt, language)
+    text_prompt = build_prompt(question, commitments, catalog, today, prompt, language=language)
     if not fits_context(text_prompt, context_tokens):
         return Answer(TOO_LONG_TEXTS[language], commitments, degraded=True, people=people)
     try:

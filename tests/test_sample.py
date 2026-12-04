@@ -16,7 +16,7 @@ from app.main import create_app
 from app.models import Catalog, Commitment, Document
 from app.storage.sqlite import SqliteStore
 
-COMPANY = ROOT / "data" / "lamanija"
+COMPANY = ROOT / "data" / "globex"
 OWNER = "local"
 
 
@@ -41,7 +41,7 @@ def store(tmp_path: Path) -> SqliteStore:
 
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
-    return Settings(llm_backend="fake", db_path=str(tmp_path / "app.db"), sample_company="lamanija")
+    return Settings(llm_backend="fake", db_path=str(tmp_path / "app.db"), sample_company="globex", language="en")
 
 
 def sample_documents() -> int:
@@ -64,8 +64,8 @@ def test_load_dataset_without_extractor_stores_no_commitments(store: SqliteStore
 
 
 def test_load_dataset_lists_the_documents_whose_extraction_failed(store: SqliteStore) -> None:
-    result = load_dataset(COMPANY, store, FailingExtractor(only={"lamanija-0003"}))
-    assert result.failed == ("lamanija-0003",)
+    result = load_dataset(COMPANY, store, FailingExtractor(only={"globex-0003"}))
+    assert result.failed == ("globex-0003",)
     assert len(store.list_documents()) == sample_documents()  # the document is kept without commitments
 
 
@@ -88,15 +88,15 @@ def test_prepare_sample_loads_the_sample_with_its_commitments(settings: Settings
     _, info = prepare_sample(settings, store, None)
     assert len(store.list_documents()) == sample_documents()
     assert len(store.list_commitments()) == saved_commitments() > 0
-    assert (info.company, info.commitments_source, info.failed_documents) == ("La Manija Games", "saved", 0)
+    assert (info.company, info.commitments_source, info.failed_documents) == ("Globex Games", "saved", 0)
     assert info.saved_extraction is not None and info.saved_extraction.id == SAVED["id"]
 
 
 def test_prepare_sample_does_not_load_again_a_complete_store(settings: Settings, store: SqliteStore) -> None:
     prepare_sample(settings, store, None)
-    store.save_document_commitments("lamanija-0001", [])
+    store.save_document_commitments("globex-0001", [])
     prepare_sample(settings, store, None)
-    assert not any(c.document_id == "lamanija-0001" for c in store.list_commitments())
+    assert not any(c.document_id == "globex-0001" for c in store.list_commitments())
 
 
 def test_prepare_sample_completes_an_interrupted_load(settings: Settings, store: SqliteStore) -> None:
@@ -130,7 +130,7 @@ def test_sample_endpoint_says_where_the_commitments_came_from(settings: Settings
     saved = TestClient(create_app(settings)).get("/sample").json()
     assert saved == {
         "loaded": True,
-        "company": "La Manija Games",
+        "company": "Globex Games",
         "demo_questions": json.loads((COMPANY / "demo_questions.json").read_text(encoding="utf-8")),
         "commitments_source": "saved",
         "llm_model": None,
@@ -151,7 +151,7 @@ def test_company_endpoint_describes_the_loaded_sample(settings: Settings) -> Non
     app_client = TestClient(create_app(settings))
     body = app_client.get("/company").json()
     people = [json.loads(line) for line in (COMPANY / "people.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
-    assert body["name"] == "La Manija Games" and body["user"]["name"] == "Lalo Landa"
+    assert body["name"] == "Globex Games" and body["user"]["name"] == "Frank Grimes"
     assert len(body["people"]) == len(people) and len(body["documents"]) == sample_documents()
     names = {p["id"]: p["name"] for p in people}
     boss = next(p for p in people if p["reports_to"])
@@ -169,4 +169,4 @@ def test_company_endpoint_is_empty_without_a_sample(tmp_path: Path) -> None:
 
 def test_prepare_sample_rejects_a_company_in_another_language(settings: Settings, store: SqliteStore) -> None:
     with pytest.raises(ValueError, match="APP_LANGUAGE"):
-        prepare_sample(replace(settings, language="en"), store, None)
+        prepare_sample(replace(settings, language="es"), store, None)

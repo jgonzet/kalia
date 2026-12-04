@@ -28,8 +28,6 @@ TEXTS: dict[Language, PromptTexts] = {
     "es": PromptTexts(_PROMPTS_DIR / "answer_question.md", "Sin proyecto", "(ninguno)", "ninguna", "la persona que pregunta"),
     "en": PromptTexts(_PROMPTS_DIR / "answer_question.en.md", "No project", "(none)", "none", "the person asking"),
 }
-PROMPT_PATH = TEXTS["es"].template
-NO_PROJECT = TEXTS["es"].no_project
 
 
 def person_names(catalog: Catalog | None) -> dict[str, str]:
@@ -43,7 +41,8 @@ def build_prompt(
     catalog: Catalog | None,
     today: date,
     template: Path | None = None,
-    language: Language = "es",
+    *,
+    language: Language,
 ) -> str:
     """Return the full prompt: instructions, today's date, the commitments grouped by project, and the question.
 

@@ -55,7 +55,7 @@ def group_by_project(commitments: list[Commitment], catalog: Catalog | None) -> 
     ]
 
 
-def due_state(commitment: Commitment, today: date, language: Language = "es") -> str:
+def due_state(commitment: Commitment, today: date, language: Language) -> str:
     """Whether the due date has passed: no date, overdue (before today) or pending (today or later), in `language`.
 
     V0 has no commitment status, so "overdue" only says the date passed, not that nothing was done.

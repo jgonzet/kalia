@@ -5,9 +5,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.answering import Answer
-from app.answering.llm_answerer import DEGRADED_TEXT, DEGRADED_TEXTS, TOO_LONG_TEXT, LLMAnswerer, answer_from_commitments
+from app.answering.llm_answerer import DEGRADED_TEXTS, TOO_LONG_TEXTS, LLMAnswerer, answer_from_commitments
 from app.answering.ordering import DUE_STATES, due_state, group_by_project
-from app.answering.prompt import NO_PROJECT, build_prompt
+from app.answering.prompt import TEXTS, build_prompt
 from app.answering.retrieval import RuleRetriever
 from app.config import LANGUAGES, Language, Settings
 from app.llm import LLMError
@@ -36,16 +36,16 @@ def group_ids(commitments: list[Commitment], catalog: Catalog | None = CATALOG) 
 
 class TestDueState:
     def test_no_due_date(self) -> None:
-        assert due_state(commitment(1), TODAY) == "sin fecha"
+        assert due_state(commitment(1), TODAY, "es") == "sin fecha"
 
     def test_before_today_is_atrasado(self) -> None:
-        assert due_state(commitment(1, date(2026, 10, 11)), TODAY) == "atrasado"
+        assert due_state(commitment(1, date(2026, 10, 11)), TODAY, "es") == "atrasado"
 
     def test_today_is_pendiente(self) -> None:
-        assert due_state(commitment(1, TODAY), TODAY) == "pendiente"
+        assert due_state(commitment(1, TODAY), TODAY, "es") == "pendiente"
 
     def test_after_today_is_pendiente(self) -> None:
-        assert due_state(commitment(1, date(2026, 10, 13)), TODAY) == "pendiente"
+        assert due_state(commitment(1, date(2026, 10, 13)), TODAY, "es") == "pendiente"
 
 
 class TestGroupByProject:
@@ -85,40 +85,40 @@ class TestGroupByProject:
 class TestBuildPrompt:
     def test_groups_come_in_order_with_a_heading_each(self) -> None:
         commitments = [commitment(1), commitment(2, project_id="j-late"), commitment(3, project_id="j-soon")]
-        prompt = build_prompt("¿Qué hay?", commitments, CATALOG, TODAY)
-        assert prompt.index("## Soon") < prompt.index("## Late") < prompt.index(f"## {NO_PROJECT}")
+        prompt = build_prompt("¿Qué hay?", commitments, CATALOG, TODAY, language="es")
+        assert prompt.index("## Soon") < prompt.index("## Late") < prompt.index(f"## {TEXTS['es'].no_project}")
 
     def test_lines_show_names_and_state_but_neither_ids_nor_the_source_document(self) -> None:
-        prompt = build_prompt("q", [commitment(1, date(2026, 10, 1), "j-soon")], CATALOG, TODAY)
+        prompt = build_prompt("q", [commitment(1, date(2026, 10, 1), "j-soon")], CATALOG, TODAY, language="es")
         line = next(line for line in prompt.splitlines() if line.startswith("Ana Ruiz ->"))
         assert line == "Ana Ruiz -> Beto Paz | task 1 | 2026-10-01 | atrasado"
         assert "p-ana" not in prompt and "d-c1" not in prompt and "(2026-10-01)" not in prompt
 
     def test_undated_commitment_says_no_deadline(self) -> None:
-        prompt = build_prompt("q", [commitment(1)], CATALOG, TODAY)
+        prompt = build_prompt("q", [commitment(1)], CATALOG, TODAY, language="es")
         assert "| task 1 | ninguna | sin fecha" in prompt
 
     def test_question_user_and_today_are_in_the_prompt(self) -> None:
-        prompt = build_prompt("¿Qué prometí?", [commitment(1)], CATALOG, TODAY)
+        prompt = build_prompt("¿Qué prometí?", [commitment(1)], CATALOG, TODAY, language="es")
         assert prompt.rstrip().endswith("Pregunta: ¿Qué prometí?")
         assert "asistente de Ana Ruiz" in prompt
         assert "Hoy es 2026-10-12" in prompt
 
     def test_no_placeholder_is_left(self) -> None:
-        prompt = build_prompt("q", [commitment(1)], CATALOG, TODAY)
+        prompt = build_prompt("q", [commitment(1)], CATALOG, TODAY, language="es")
         assert "$" not in prompt
 
     def test_empty_list_says_none(self) -> None:
-        assert "Compromisos:\n\n(ninguno)\n" in build_prompt("q", [], CATALOG, TODAY)
+        assert "Compromisos:\n\n(ninguno)\n" in build_prompt("q", [], CATALOG, TODAY, language="es")
 
     def test_without_catalog_ids_stand_in_for_names(self) -> None:
-        prompt = build_prompt("q", [commitment(1)], None, TODAY)
+        prompt = build_prompt("q", [commitment(1)], None, TODAY, language="es")
         assert "p-ana -> p-beto" in prompt
         assert "asistente de la persona que pregunta" in prompt
 
     def test_a_dollar_sign_in_the_question_or_a_commitment_does_not_break_it(self) -> None:
         tricky = Commitment("d-c1", "o", ANA.id, BETO.id, "pay $user $100", None, None, "d", TODAY)
-        prompt = build_prompt("cost in $?", [tricky], CATALOG, TODAY)
+        prompt = build_prompt("cost in $?", [tricky], CATALOG, TODAY, language="es")
         assert "pay $user $100" in prompt and "cost in $?" in prompt
 
 
@@ -131,22 +131,22 @@ class TestPromptFile:
     @pytest.mark.parametrize("user", ["Ana Ruiz", "Mara Gil"])
     def test_the_example_is_about_whoever_the_user_is(self, user: str) -> None:
         catalog = Catalog(user, (ANA, BETO), ())
-        example = example_of(build_prompt("q", [commitment(1)], catalog, TODAY))
+        example = example_of(build_prompt("q", [commitment(1)], catalog, TODAY, language="es"))
         assert f"quien pregunta es {user}" in example
         assert f"{user} -> Zeta" in example and f"Zeta -> {user}" in example
 
     def test_the_example_does_not_name_a_fixed_user(self) -> None:
         catalog = Catalog("Mara Gil", (ANA, BETO), ())
-        prompt = build_prompt("q", [], catalog, TODAY)
+        prompt = build_prompt("q", [], catalog, TODAY, language="es")
         assert "Beto" not in example_of(prompt)  # a literal name would contradict the real user
         assert "$" not in prompt
 
     @pytest.mark.parametrize("state", ["atrasado", "pendiente", "sin fecha"])
     def test_every_state_the_code_writes_is_explained_in_the_prompt(self, state: str) -> None:
-        prompt = build_prompt("q", [], CATALOG, TODAY)
+        prompt = build_prompt("q", [], CATALOG, TODAY, language="es")
         instructions = prompt[: prompt.index("Ejemplo (")]
         assert f'"{state}"' in instructions
-        assert state in {due_state(commitment(1, d), TODAY) for d in (None, date(2026, 1, 1), TODAY)}
+        assert state in {due_state(commitment(1, d), TODAY, "es") for d in (None, date(2026, 1, 1), TODAY)}
 
 
 class StubRetriever:
@@ -186,7 +186,7 @@ class StubLLM:
 
 def make_answerer(llm: StubLLM, commitments: list[Commitment]) -> tuple[LLMAnswerer, StubRetriever]:
     retriever = StubRetriever(commitments)
-    return LLMAnswerer(llm, retriever, StubStore(), TODAY), retriever  # type: ignore[arg-type]
+    return LLMAnswerer(llm, retriever, StubStore(), TODAY, language="es"), retriever  # type: ignore[arg-type]
 
 
 class TestAnswerFromCommitments:
@@ -195,29 +195,29 @@ class TestAnswerFromCommitments:
     def test_answers_from_the_given_commitments_without_any_retriever(self) -> None:
         commitments = [commitment(1), commitment(2)]
         llm = StubLLM("  hola  ")
-        answer = answer_from_commitments(llm, "¿Qué?", commitments, CATALOG, TODAY)
+        answer = answer_from_commitments(llm, "¿Qué?", commitments, CATALOG, TODAY, language="es")
         assert answer == Answer("hola", commitments, degraded=False, people=NAMES)
         assert "task 1" in llm.prompts[0] and "task 2" in llm.prompts[0] and "¿Qué?" in llm.prompts[0]
 
     def test_a_failing_or_empty_llm_degrades_and_returns_the_commitments(self) -> None:
         commitments = [commitment(1)]
         for llm in (StubLLM(error=True), StubLLM("   ")):
-            assert answer_from_commitments(llm, "q", commitments, CATALOG, TODAY) == Answer(DEGRADED_TEXT, commitments, degraded=True, people=NAMES)
+            assert answer_from_commitments(llm, "q", commitments, CATALOG, TODAY, language="es") == Answer(DEGRADED_TEXTS["es"], commitments, degraded=True, people=NAMES)
 
     def test_a_prompt_that_does_not_fit_the_context_window_is_not_sent(self) -> None:
         commitments = [commitment(1)]
         llm = StubLLM()
-        answer = answer_from_commitments(llm, "q", commitments, CATALOG, TODAY, context_tokens=1)
-        assert answer == Answer(TOO_LONG_TEXT, commitments, degraded=True, people=NAMES) and llm.prompts == []
+        answer = answer_from_commitments(llm, "q", commitments, CATALOG, TODAY, context_tokens=1, language="es")
+        assert answer == Answer(TOO_LONG_TEXTS["es"], commitments, degraded=True, people=NAMES) and llm.prompts == []
 
     def test_without_a_catalog_it_still_answers_and_has_no_names(self) -> None:
-        answer = answer_from_commitments(StubLLM("ok"), "q", [commitment(1)], None, TODAY)
+        answer = answer_from_commitments(StubLLM("ok"), "q", [commitment(1)], None, TODAY, language="es")
         assert answer.text == "ok" and answer.people == {}
 
     def test_the_chat_gives_the_same_answer_as_the_function_with_what_it_retrieved(self) -> None:
         commitments = [commitment(1), commitment(2)]
         answerer, _ = make_answerer(StubLLM("same"), commitments)
-        assert answerer.answer("q") == answer_from_commitments(StubLLM("same"), "q", commitments, CATALOG, TODAY)
+        assert answerer.answer("q") == answer_from_commitments(StubLLM("same"), "q", commitments, CATALOG, TODAY, language="es")
 
 
 class TestLLMAnswerer:
@@ -238,7 +238,7 @@ class TestLLMAnswerer:
     def test_llm_error_degrades_instead_of_raising(self) -> None:
         commitments = [commitment(1)]
         answerer, _ = make_answerer(StubLLM(error=True), commitments)
-        assert answerer.answer("q") == Answer(DEGRADED_TEXT, commitments, degraded=True, people=NAMES)
+        assert answerer.answer("q") == Answer(DEGRADED_TEXTS["es"], commitments, degraded=True, people=NAMES)
 
     @pytest.mark.parametrize("empty", ["", "   ", "\n"])
     def test_empty_answer_degrades(self, empty: str) -> None:
@@ -247,18 +247,18 @@ class TestLLMAnswerer:
 
     def test_works_without_a_stored_catalog(self) -> None:
         retriever = StubRetriever([commitment(1)])
-        answerer = LLMAnswerer(StubLLM("ok"), retriever, StubStore(None), TODAY)  # type: ignore[arg-type]
+        answerer = LLMAnswerer(StubLLM("ok"), retriever, StubStore(None), TODAY, language="es")  # type: ignore[arg-type]
         answer = answerer.answer("q")
         assert answer.text == "ok" and answer.people == {}
 
     def test_the_catalog_is_read_once_per_question(self) -> None:
         retriever, store = StubRetriever([commitment(1)]), StubStore()
-        LLMAnswerer(StubLLM(), retriever, store, TODAY).answer("q")  # type: ignore[arg-type]
+        LLMAnswerer(StubLLM(), retriever, store, TODAY, language="es").answer("q")  # type: ignore[arg-type]
         assert store.catalog_loads == 1
 
     def test_the_catalog_it_read_is_handed_to_the_retriever(self) -> None:
         retriever = StubRetriever([commitment(1)])
-        LLMAnswerer(StubLLM(), retriever, StubStore(), TODAY).answer("q")  # type: ignore[arg-type]
+        LLMAnswerer(StubLLM(), retriever, StubStore(), TODAY, language="es").answer("q")  # type: ignore[arg-type]
         assert retriever.catalogs == [CATALOG]
 
     def test_with_the_real_retriever_the_catalog_is_read_once_per_question(self, tmp_path: Path) -> None:
@@ -272,14 +272,14 @@ class TestLLMAnswerer:
         counting = Counting(str(tmp_path / "c.db"), "owner")
         counting.save_catalog(CATALOG)
         counting.save_document_commitments("d", [commitment(1)])
-        LLMAnswerer(StubLLM(), RuleRetriever(counting, TODAY, "es"), counting, TODAY).answer("¿Qué hay con Beto?")
+        LLMAnswerer(StubLLM(), RuleRetriever(counting, TODAY, "es"), counting, TODAY, language="es").answer("¿Qué hay con Beto?")
         assert Counting.loads == 1
 
     def test_another_prompt_file_can_be_used(self, tmp_path: Path) -> None:
         template = tmp_path / "other.md"
         template.write_text("OTHER $user | $question | $commitments", encoding="utf-8")
         llm = StubLLM()
-        LLMAnswerer(llm, StubRetriever([commitment(1)]), StubStore(), TODAY, template).answer("hola")  # type: ignore[arg-type]
+        LLMAnswerer(llm, StubRetriever([commitment(1)]), StubStore(), TODAY, template, language="es").answer("hola")  # type: ignore[arg-type]
         assert llm.prompts[0].startswith("OTHER Ana Ruiz | hola |")
 
 
@@ -294,7 +294,7 @@ def store(tmp_path: Path) -> SqliteStore:
 
 
 def client(store: SqliteStore, llm: StubLLM) -> TestClient:
-    settings = Settings(llm_backend="fake", reference_date=TODAY)
+    settings = Settings(llm_backend="fake", reference_date=TODAY, language="es")
     return TestClient(create_app(settings=settings, llm=llm, store=store))
 
 
@@ -311,7 +311,7 @@ class TestChatEndpoint:
         response = client(store, StubLLM(error=True)).post("/chat", json={"question": "¿Qué compromisos hay?"})
         body = response.json()
         assert response.status_code == 200
-        assert body["degraded"] is True and body["answer"] == DEGRADED_TEXT
+        assert body["degraded"] is True and body["answer"] == DEGRADED_TEXTS["es"]
         assert len(body["commitments"]) == 2
 
     def test_a_question_without_commitments_still_answers(self, tmp_path: Path) -> None:
@@ -336,7 +336,7 @@ class TestChatEndpoint:
                 return Answer("x", [commitment(1)], degraded=False, people={"p-ana": "Name From Answer"})
 
         counting = Counting(str(tmp_path / "c.db"), "owner")
-        settings = Settings(llm_backend="fake", reference_date=TODAY)
+        settings = Settings(llm_backend="fake", reference_date=TODAY, language="es")
         body = TestClient(create_app(settings=settings, llm=StubLLM(), store=counting, answerer=Fixed())).post("/chat", json={"question": "q"}).json()
         assert body["commitments"][0]["who"] == "Name From Answer" and body["commitments"][0]["to_whom"] == "p-beto"
         assert Counting.loads == 0
@@ -346,7 +346,7 @@ class TestChatEndpoint:
             def answer(self, question: str) -> Answer:
                 return Answer(f"echo {question}", [], degraded=False)
 
-        settings = Settings(llm_backend="fake", reference_date=TODAY)
+        settings = Settings(llm_backend="fake", reference_date=TODAY, language="es")
         app_client = TestClient(create_app(settings=settings, llm=StubLLM(), store=store, answerer=Fixed()))
         assert app_client.post("/chat", json={"question": "hi"}).json()["answer"] == "echo hi"
 
@@ -392,7 +392,7 @@ def asked_today(app_client: TestClient, llm: StubLLM) -> str:
 class TestChatUsesTheReferenceDate:
     def test_the_chat_uses_reference_date_as_today(self, store: SqliteStore) -> None:
         llm = StubLLM()
-        settings = Settings(llm_backend="fake", reference_date=date(2026, 3, 12))
+        settings = Settings(llm_backend="fake", reference_date=date(2026, 3, 12), language="es")
         assert asked_today(TestClient(create_app(settings, llm, store)), llm) == "2026-03-12"
 
 
@@ -419,4 +419,4 @@ class TestLanguages:
 
     def test_the_fallback_text_is_in_the_language_of_the_app(self) -> None:
         answer = answer_from_commitments(StubLLM(error=True), "q", [commitment(1)], CATALOG, TODAY, language="en")
-        assert answer.text == DEGRADED_TEXTS["en"] != DEGRADED_TEXT
+        assert answer.text == DEGRADED_TEXTS["en"] != DEGRADED_TEXTS["es"]

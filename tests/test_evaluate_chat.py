@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from app.answering.llm_answerer import DEGRADED_TEXT
+from app.answering.llm_answerer import DEGRADED_TEXTS
 from app.llm import LLMError
 from scripts.quality.evals.evaluate_chat import QuestionResult, check_degradation, evaluate, format_report, totals
 
@@ -46,7 +46,7 @@ class TestEvaluate:
 
     def test_a_broken_llm_marks_every_question_degraded(self) -> None:
         results = run(BrokenLLM())
-        assert all(r.degraded and r.answer == DEGRADED_TEXT for r in results)
+        assert all(r.degraded and r.answer == DEGRADED_TEXTS["es"] for r in results)
 
     def test_every_question_is_measured_once_with_the_whole_dataset(self) -> None:
         assert [r.name for r in run(SilentLLM(), questions=["date-next-week"])] == ["date-next-week"]
