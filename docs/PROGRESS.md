@@ -2,25 +2,24 @@
 
 ## Next
 
-Key path: an English demo in the README, with the whole app usable in English (chat page included). Items 1–3 only; everything after enriches it and does not block it.
+Key path: an English demo in the README, with the whole app usable in English (chat page included). Items 1–2 only; everything after enriches it and does not block it.
 
-1. #52 — Screenshots of the demo in the README (with the Claude answers of `docs/demo/answers.md`, labeled as such; the issue body still says API model and depends on #40 and #43, which no longer holds)
-2. #69 — Audit the whole codebase before tagging v0
-3. #53 — Tag v0
+1. #69 — Audit the whole codebase before tagging v0
+2. #53 — Tag v0
 
 Enrichment, in this order:
 
-4. #55 — Bind the published port to localhost only
-5. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
-6. #43 — Try the real backends with an API key
-7. #49 — Connecting an LLM provider as a one-line change
-8. #50 — Show in the page whether the LLM is configured and reachable
-9. #56 — Make the app's log messages visible: LLM failures and startup
-10. #59 — Audit the first-run path for errors of every kind
-11. #47 — Test the documented setup on another machine and person
-12. #39 — Decide what comes after V0
+3. #55 — Bind the published port to localhost only
+4. #40 — Chat page form to send a document (adds the "after a new document" step to the demo)
+5. #43 — Try the real backends with an API key
+6. #49 — Connecting an LLM provider as a one-line change
+7. #50 — Show in the page whether the LLM is configured and reachable
+8. #56 — Make the app's log messages visible: LLM failures and startup
+9. #59 — Audit the first-run path for errors of every kind
+10. #47 — Test the documented setup on another machine and person
+11. #39 — Decide what comes after V0
 
-Synced at: ac04dfd
+Synced at: bdba5a5
 
 This file is filled in with each /close-feature.
 
