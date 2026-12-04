@@ -8,18 +8,21 @@ V0 is the first slice, and it runs locally for a single user on a synthetic data
 
 ## Example
 
-A question to the chat with the sample company loaded, answered by Claude Sonnet 5.5:
+The chat page with the sample company loaded: Globex Games, a fictional game studio. Frank Grimes is the user of the sample. The yellow note, behind the "!" button, says which model extracted the sample's commitments.
 
-> What commitments do I have with Edna, in both directions, and when are they due?
+![The chat page with the sample company loaded](docs/demo/page.png)
 
-```text
-Whacking Day
-- Frank Grimes -> Edna Krabappel: send the list of pending gameplay items of the demo, 2026-09-16 (overdue)
-- Edna Krabappel -> Frank Grimes: put together a test build with the four towers, 2026-09-18 (overdue)
-- Edna Krabappel -> Frank Grimes: polish the tower controls of the demo, 2026-10-23 (pending)
-```
+A question and its answer, given by the default local model (`qwen2.5:14b` on Ollama):
 
-Frank Grimes is the user of the sample.
+![A question about Edna and the chat's answer](docs/demo/answer.png)
+
+Claude Sonnet 5.5, given the same prompts, names the same three commitments. Its answers to the five example questions of the page are in [`docs/demo/answers.md`](docs/demo/answers.md); the local model gets the same commitments in the first four and misses most of the fifth (see "Known limitations").
+
+The Company panel shows who is who, the projects and the documents the commitments come from:
+
+![The Company panel: people](docs/demo/company-panel.png)
+
+![The Company panel: projects and documents](docs/demo/company-documents.png)
 
 ## How it works
 

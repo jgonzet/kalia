@@ -42,6 +42,7 @@ Chose: the answers the local model (`qwen2.5:14b`) gets wrong are a known limita
 Rejected: tuning prompts or adding retrieval rules until `qwen2.5:14b` answers well (work lost when the model changes, and rules instead of a model go against the product); a demo with the local model's answers (it shows the model's limit, not the app's).
 Why: a better model already solves the problems found. Given the same prompts, Claude named every commitment of a week or of another person and filtered by direction without adding any, where `qwen2.5:14b` named from a quarter to three quarters of them (#72); tuning for the local model would work around its limit, not fix the app.
 Source: issues #54, #72.
+Refined 2026-12-03: the README screenshots show `qwen2.5:14b`'s answer to a question it gets right (the same commitments as Claude), captioned with the model; Claude's answers stay in `docs/demo/answers.md` (#52).
 
 ## The answering prompt, its states and its fallback texts are picked with `APP_LANGUAGE`
 Date: 2026-12-01
